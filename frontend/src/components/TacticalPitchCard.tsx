@@ -76,73 +76,72 @@ export function TacticalPitchCard({
   const highlightSet = new Set(highlightRoles.map((r) => r.toUpperCase()));
 
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-card p-5">
+    <div className="rounded-xl border border-line bg-card p-5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-slate-300">{caption}</span>
-        <span className="rounded bg-elevated px-2 py-0.5 font-mono text-xs text-slate-200 tabular-nums">
+        <span className="text-xs font-semibold text-ink">{caption}</span>
+        <span className="rounded bg-burnt-subtle px-2 py-0.5 font-mono text-xs font-medium text-burnt tabular-nums">
           {formation}
         </span>
       </div>
 
-      <div className="mt-3 overflow-hidden rounded-lg border border-white/[0.08] bg-[#111714]">
+      {/* Burnt Forest Green Tactical Chalkboard with Creamy Pitch Markings */}
+      <div className="mt-3 overflow-hidden rounded-lg border border-burnt-dark/30 bg-burnt">
         <svg viewBox="0 0 100 105" className="h-60 w-full">
-          {/* Pitch markings */}
+          {/* Pitch markings in warm cream chalk */}
           <rect
             x="4"
             y="4"
             width="92"
             height="97"
             fill="none"
-            stroke="rgba(241,245,249,0.14)"
-            strokeWidth="0.6"
+            stroke="rgba(252,251,247,0.34)"
+            strokeWidth="0.65"
           />
           <line
             x1="4"
             y1="52.5"
             x2="96"
             y2="52.5"
-            stroke="rgba(241,245,249,0.14)"
-            strokeWidth="0.6"
+            stroke="rgba(252,251,247,0.34)"
+            strokeWidth="0.65"
           />
           <circle
             cx="50"
             cy="52.5"
             r="11"
             fill="none"
-            stroke="rgba(241,245,249,0.14)"
-            strokeWidth="0.6"
+            stroke="rgba(252,251,247,0.34)"
+            strokeWidth="0.65"
           />
-          {/* Top penalty area */}
           <rect
             x="24"
             y="4"
             width="52"
             height="16"
             fill="none"
-            stroke="rgba(241,245,249,0.14)"
-            strokeWidth="0.6"
+            stroke="rgba(252,251,247,0.34)"
+            strokeWidth="0.65"
           />
-          {/* Bottom penalty area */}
           <rect
             x="24"
             y="85"
             width="52"
             height="16"
             fill="none"
-            stroke="rgba(241,245,249,0.14)"
-            strokeWidth="0.6"
+            stroke="rgba(252,251,247,0.34)"
+            strokeWidth="0.65"
           />
 
-          {/* Formation markers */}
+          {/* Creamy white positional tokens with crisp black ink text */}
           {nodes.map((pt) => {
             const isHighlighted =
               highlightSet.size === 0 || highlightSet.has(pt.role);
             return (
               <g key={pt.role} transform={`translate(${pt.x}, ${pt.y})`}>
                 <circle
-                  r="4.4"
-                  fill={isHighlighted ? "#22c55e" : "#1e232b"}
-                  stroke={isHighlighted ? "#08120c" : "rgba(241,245,249,0.28)"}
+                  r="4.6"
+                  fill={isHighlighted ? "#FCFBF7" : "#D6E2D9"}
+                  stroke="#111311"
                   strokeWidth="0.7"
                 />
                 <text
@@ -150,8 +149,8 @@ export function TacticalPitchCard({
                   textAnchor="middle"
                   fontSize="3.1"
                   fontFamily="monospace"
-                  fontWeight="500"
-                  fill={isHighlighted ? "#08120c" : "#cbd5e1"}
+                  fontWeight="600"
+                  fill="#111311"
                 >
                   {pt.role}
                 </text>
