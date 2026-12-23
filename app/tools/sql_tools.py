@@ -325,3 +325,135 @@ def search_players(
     return [_row_to_profile_dict(r) for r in rows]
 
 
+def get_player_profile(
+    player_name: str,
+    squad: str | None = None,
+    db_path: Path | None = None,
+) -> dict[str, Any]:
+    """Fetch a single player's full statistical & contractual record by name (accent-insensitive)."""
+    key = normalize_name(player_name)
+    if not key:
+        return {"found": False, "query": player_name, "error": "Empty player_name provided."}
+
+    with _get_connection(db_path) as conn:
+        # 1. Exact normalized match
+        if squad:
+            rows = conn.execute(
+                "SELECT * FROM players WHERE name_key = ? AND LOWER(squad) LIKE ? ORDER BY minutes DESC",
+                (key, f"%{squad.strip().lower()}%"),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM players WHERE name_key = ? ORDER BY minutes DESC",
+                (key,),
+            ).fetchall()
+
+        # 2. Substring / surname match (e.g., 'Beraldo' -> 'lucas beraldo')
+        if not rows:
+            sql = "SELECT * FROM players WHERE name_key LIKE ?"
+            params: list[Any] = [f"%{key}%"]
+            if squad:
+                sql += " AND LOWER(squad) LIKE ?"
+                params.append(f"%{squad.strip().lower()}%")
+            sql += " ORDER BY minutes DESC LIMIT 5"
+            rows = conn.execute(sql, params).fetchall()
+
+        if rows:
+            best = _row_to_profile_dict(rows[0])
+            other_matches = [
+                f"{r['player_name']} ({r['squad']}, {r['league']})"
+                for r in rows[1:5]
+            ]
+            return {
+                "found": True,
+                "player": best,
+                "other_matches": other_matches,
+            }
+
+        # 3. Fuzzy typo recovery suggestions
+        all_names = [
+            (r["name_key"], r["player_name"], r["squad"])
+            for r in conn.execute("SELECT name_key, player_name, squad FROM players").fetchall()
+        ]
+        key_to_display: dict[str, str] = {}
+        for nk, pname, sq in all_names:
+            if nk and nk not in key_to_display:
+                key_to_display[nk] = f"{pname} ({sq})"
+
+        close_keys = difflib.get_close_matches(key, list(key_to_display.keys()), n=5, cutoff=0.55)
+        suggestions = [key_to_display[k] for k in close_keys]
+
+    return {
+        "found": False,
+        "query": player_name,
+        "suggestions": suggestions,
+    }
+
+
+def compare_players(
+    player_names: list[str],
+    metrics: list[str] | None = None,
+    db_path: Path | None = None,
+) -> dict[str, Any]:
+    """Compare 2 to 6 players side-by-side across key per-90, percentage, and market metrics."""
+    if not player_names or len(player_names) < 2:
+        raise ValueError("Provide at least 2 player names to compare.")
+
+    selected_metrics = DEFAULT_COMPARISON_METRICS
+    if metrics:
+        selected_metrics = [_resolve_sort_column(m) for m in metrics]
+
+    found_profiles: list[dict[str, Any]] = []
+    missing_queries: list[dict[str, Any]] = []
+
+    for name in player_names[:6]:
+        res = get_player_profile(name, db_path=db_path)
+        if res.get("found"):
+            found_profiles.append(res["player"])
+        else:
+            missing_queries.append(res)
+
+    comparison_rows: list[dict[str, Any]] = []
+    for p in found_profiles:
+        entry: dict[str, Any] = {
+            "player_name": p["player_name"],
+            "squad": p["squad"],
+            "league": p["league"],
+            "age": p["age"],
+            "sub_position": p["sub_position"],
+            "foot": p["foot"],
+            "contract_expiration_date": p["contract_expiration_date"],
+        }
+        for m in selected_metrics:
+            entry[m] = p.get(m)
+        comparison_rows.append(entry)
+
+    # Compute leader per metric (lower is better for market_value_eur_m, higher is better otherwise)
+    metric_leaders: dict[str, dict[str, Any]] = {}
+    for m in selected_metrics:
+        valid_pairs = [
+            (p["player_name"], p.get(m))
+            for p in found_profiles
+            if p.get(m) is not None
+        ]
+        if not valid_pairs:
+            continue
+        if m == "market_value_eur_m":
+            leader_name, leader_val = min(valid_pairs, key=lambda item: float(item[1]))
+            note = "lowest_cost"
+        else:
+            leader_name, leader_val = max(valid_pairs, key=lambda item: float(item[1]))
+            note = "highest"
+        metric_leaders[m] = {
+            "leader": leader_name,
+            "value": leader_val,
+            "criterion": note,
+        }
+
+    return {
+        "players_compared": [p["player_name"] for p in found_profiles],
+        "metrics": selected_metrics,
+        "comparison": comparison_rows,
+        "metric_leaders": metric_leaders,
+        "not_found": missing_queries,
+    }
