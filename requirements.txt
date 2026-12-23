@@ -8,8 +8,9 @@ httpx>=0.28.0
 # Live Web Search (no API key required)
 ddgs>=9.0.0
 
-# Agentic AI (LangGraph + Gemini)
+# Agentic AI (LangGraph + Gemini + Persistent SQLite Checkpointing)
 langgraph>=0.3.0
+langgraph-checkpoint-sqlite>=2.0.0
 langchain-core>=0.3.0
 langchain-google-genai>=2.1.0
 
