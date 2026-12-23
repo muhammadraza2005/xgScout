@@ -8,11 +8,12 @@
     "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Cascadia Mono", "JetBrains Mono", ui-monospace, SFMono-Regular,
     Consolas, "Liberation Mono", monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
-  background-color: #F7F4EC;
-  color: #111311;
+  background-color: #f7f4ee;
+  color: #1f1b16;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -21,21 +22,35 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Warm editorial cream scrollbar */
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter {
+  animation: enter-rise 320ms var(--ease-out) both;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F7F4EC;
+  background: #f7f4ee;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CFC9B7;
+  background: #d5cdc0;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #B8B09B;
+  background: #bfb5a4;
 }

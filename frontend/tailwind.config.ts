@@ -9,29 +9,34 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#F7F4EC",
-        panel: "#EFECE2",
-        card: "#FCFBF7",
-        elevated: "#E6E1D3",
+        canvas: "#F7F4EE",
+        card: "#FDFBF7",
+        panel: "#EFE9DF",
+        elevated: "#E6DFD3",
         line: {
-          DEFAULT: "#DDD8C8",
-          strong: "#C7C0AC",
+          DEFAULT: "rgba(31, 27, 22, 0.09)",
+          strong: "rgba(31, 27, 22, 0.16)",
         },
         ink: {
-          DEFAULT: "#111311",
-          secondary: "#3A3F3B",
-          muted: "#666C66",
+          DEFAULT: "#1F1B16",
+          secondary: "#5E554A",
+          muted: "#7B7266",
         },
-        burnt: {
-          DEFAULT: "#234730",
-          mid: "#2E5B3E",
-          dark: "#193322",
-          subtle: "#E3ECE5",
+        ember: {
+          DEFAULT: "#B84A1C",
+          hover: "#9E3D15",
+          subtle: "#F5EAE3",
         },
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+      },
+      boxShadow: {
+        card: "0 1px 2px rgba(31, 27, 22, 0.04)",
+      },
+      transitionTimingFunction: {
+        out: "cubic-bezier(0.22, 1, 0.36, 1)",
       },
     },
   },
