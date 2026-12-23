@@ -139,3 +139,46 @@ class PlayerProfile(BaseModel):
     tm_url: str | None = None
 
 
+class KnowledgeChunk(BaseModel):
+    """Semantic chunk retrieved from ChromaDB (tactical playbook or past scouting report)."""
+
+    chunk_id: str
+    source: str
+    doc_type: Literal["playbook", "past_report"] = "playbook"
+    role_title: str = ""
+    section: str = ""
+    content: str
+    similarity_score: float = Field(
+        ...,
+        description="Normalized similarity score (higher means closer semantic match).",
+    )
+
+
+class FPLAvailability(BaseModel):
+    """Live Premier League player availability and injury status from official FPL API."""
+
+    found: bool
+    query_name: str
+    player_name: str | None = None
+    team: str | None = None
+    status: str | None = None
+    status_label: str | None = None
+    chance_of_playing_next_round: int | None = None
+    news: str = ""
+    news_added: str | None = None
+    fpl_minutes: int | None = None
+    form: str | None = None
+    note: str | None = None
+
+
+class NewsArticle(BaseModel):
+    """Live transfer, injury, or performance news item from Google News RSS or web fallback."""
+
+    title: str
+    url: str
+    published_at: str | None = None
+    source: str | None = None
+    snippet: str | None = None
+    provider: Literal["google_news_rss", "ddgs_yahoo"] = "google_news_rss"
+
+
