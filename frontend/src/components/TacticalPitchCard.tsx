@@ -76,42 +76,58 @@ export function TacticalPitchCard({
   const highlightSet = new Set(highlightRoles.map((r) => r.toUpperCase()));
 
   return (
-    <div className="rounded-xl border border-line bg-card p-5">
+    <div className="rounded-xl border border-line bg-card p-5 shadow-card">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-ink">{caption}</span>
-        <span className="rounded bg-burnt-subtle px-2 py-0.5 font-mono text-xs font-medium text-burnt tabular-nums">
+        <span className="text-[13px] font-medium text-ink">{caption}</span>
+        <span className="font-mono text-xs text-ink-muted tabular-nums">
           {formation}
         </span>
       </div>
 
-      {/* Burnt Forest Green Tactical Chalkboard with Creamy Pitch Markings */}
-      <div className="mt-3 overflow-hidden rounded-lg border border-burnt-dark/30 bg-burnt">
-        <svg viewBox="0 0 100 105" className="h-60 w-full">
-          {/* Pitch markings in warm cream chalk */}
+      {/* Print-style architectural pitch diagram: warm paper, ink lines, half-space zones & burnt orange markers */}
+      <div className="mt-3 overflow-hidden rounded-lg border border-line bg-[#F4EFE6]">
+        <svg viewBox="0 0 100 105" className="h-64 w-full">
+          {/* Subtle tactical half-space corridors in burnt orange wash */}
+          <rect
+            x="22"
+            y="4"
+            width="15"
+            height="97"
+            fill="rgba(184, 74, 28, 0.06)"
+          />
+          <rect
+            x="63"
+            y="4"
+            width="15"
+            height="97"
+            fill="rgba(184, 74, 28, 0.06)"
+          />
+
+          {/* Crisp ink pitch boundaries */}
           <rect
             x="4"
             y="4"
             width="92"
             height="97"
             fill="none"
-            stroke="rgba(252,251,247,0.34)"
-            strokeWidth="0.65"
+            stroke="rgba(31, 27, 22, 0.24)"
+            strokeWidth="0.55"
           />
           <line
             x1="4"
             y1="52.5"
             x2="96"
             y2="52.5"
-            stroke="rgba(252,251,247,0.34)"
-            strokeWidth="0.65"
+            stroke="rgba(31, 27, 22, 0.22)"
+            strokeWidth="0.55"
           />
           <circle
             cx="50"
             cy="52.5"
             r="11"
             fill="none"
-            stroke="rgba(252,251,247,0.34)"
-            strokeWidth="0.65"
+            stroke="rgba(31, 27, 22, 0.22)"
+            strokeWidth="0.55"
           />
           <rect
             x="24"
@@ -119,8 +135,8 @@ export function TacticalPitchCard({
             width="52"
             height="16"
             fill="none"
-            stroke="rgba(252,251,247,0.34)"
-            strokeWidth="0.65"
+            stroke="rgba(31, 27, 22, 0.22)"
+            strokeWidth="0.55"
           />
           <rect
             x="24"
@@ -128,29 +144,30 @@ export function TacticalPitchCard({
             width="52"
             height="16"
             fill="none"
-            stroke="rgba(252,251,247,0.34)"
-            strokeWidth="0.65"
+            stroke="rgba(31, 27, 22, 0.22)"
+            strokeWidth="0.55"
           />
 
-          {/* Creamy white positional tokens with crisp black ink text */}
+          {/* Positional tokens: burnt orange outfield markers, warm ink goalkeeper */}
           {nodes.map((pt) => {
+            const isGK = pt.role === "GK";
             const isHighlighted =
-              highlightSet.size === 0 || highlightSet.has(pt.role);
+              !isGK && (highlightSet.size === 0 || highlightSet.has(pt.role));
             return (
               <g key={pt.role} transform={`translate(${pt.x}, ${pt.y})`}>
                 <circle
-                  r="4.6"
-                  fill={isHighlighted ? "#FCFBF7" : "#D6E2D9"}
-                  stroke="#111311"
-                  strokeWidth="0.7"
+                  r="4.7"
+                  fill={isHighlighted ? "#B84A1C" : "#1F1B16"}
+                  stroke="#FDFBF7"
+                  strokeWidth="0.8"
                 />
                 <text
-                  y="1.2"
+                  y="1.15"
                   textAnchor="middle"
-                  fontSize="3.1"
+                  fontSize="3.0"
                   fontFamily="monospace"
-                  fontWeight="600"
-                  fill="#111311"
+                  fontWeight="500"
+                  fill="#FDFBF7"
                 >
                   {pt.role}
                 </text>
