@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --font-sans: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont,
     "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Cascadia Mono", "JetBrains Mono", ui-monospace, SFMono-Regular,
@@ -11,8 +11,8 @@
 }
 
 body {
-  background-color: #0e1013;
-  color: #f1f5f9;
+  background-color: #F7F4EC;
+  color: #111311;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -21,21 +21,21 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Quiet custom scrollbar matching graphite ramp */
+/* Warm editorial cream scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0e1013;
+  background: #F7F4EC;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #232933;
+  background: #CFC9B7;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #2e3644;
+  background: #B8B09B;
 }
