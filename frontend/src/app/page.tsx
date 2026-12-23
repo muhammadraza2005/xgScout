@@ -65,21 +65,23 @@ export default function HomePage() {
 
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
-      {/* Quiet 256px Graphite Sidebar (unslop layout & navigation pass) */}
-      <aside className="w-full shrink-0 border-b border-white/[0.08] bg-panel p-4 lg:w-64 lg:border-b-0 lg:border-r">
+      {/* Creamy Stone 256px Sidebar with Crisp Black Ink & Burnt Green Active States */}
+      <aside className="w-full shrink-0 border-b border-line bg-panel p-4 lg:w-64 lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between px-2 py-1">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded border border-white/[0.12] bg-elevated font-mono text-xs font-medium text-turf">
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded bg-burnt font-mono text-xs font-semibold text-[#FCFBF7]">
               xG
             </span>
-            <span className="text-base font-medium tracking-tight text-slate-100">
+            <span className="text-base font-semibold tracking-tight text-ink">
               xgScout
             </span>
           </div>
-          <span className="font-mono text-[11px] text-slate-500">v0.5</span>
+          <span className="font-mono text-[11px] text-ink-muted">v0.5</span>
         </div>
 
-        <div className="mt-6 px-2 text-xs text-slate-500">Workspaces</div>
+        <div className="mt-6 px-2 text-xs font-medium text-ink-muted">
+          Workspaces
+        </div>
         <nav className="mt-2 space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -91,69 +93,69 @@ export default function HomePage() {
                 onClick={() => setActiveTab(item.id)}
                 className={`flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-xs transition-colors ${
                   isActive
-                    ? "border border-white/[0.1] bg-elevated font-medium text-slate-100"
-                    : "text-slate-400 hover:bg-card hover:text-slate-200"
+                    ? "bg-burnt font-medium text-[#FCFBF7]"
+                    : "text-ink-secondary hover:bg-elevated hover:text-ink"
                 }`}
               >
                 <span className="flex items-center gap-2.5">
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      isActive ? "text-slate-200" : "text-slate-500"
+                      isActive ? "text-[#FCFBF7]" : "text-burnt"
                     }`}
-                    strokeWidth={1.5}
+                    strokeWidth={1.6}
                   />
                   <span>{item.label}</span>
                 </span>
-                <span className="font-mono text-[10px] text-slate-500">{item.tag}</span>
+                <span
+                  className={`font-mono text-[10px] ${
+                    isActive ? "text-[#FCFBF7]/80" : "text-ink-muted"
+                  }`}
+                >
+                  {item.tag}
+                </span>
               </button>
             );
           })}
         </nav>
 
-        {/* Backend Telemetry Signature Card */}
-        <div className="mt-8 rounded-lg border border-white/[0.06] bg-canvas p-3.5">
+        {/* Backend Telemetry Card */}
+        <div className="mt-8 rounded-lg border border-line bg-card p-3.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="flex items-center gap-2 text-slate-300">
+            <span className="flex items-center gap-2 font-semibold text-ink">
               <span
                 className={`h-2 w-2 rounded-full ${
-                  apiOffline ? "bg-red-500" : "bg-turf"
+                  apiOffline ? "bg-red-700" : "bg-burnt"
                 }`}
               />
               FastAPI backend
             </span>
-            <Activity className="h-3.5 w-3.5 text-slate-500" strokeWidth={1.5} />
+            <Activity className="h-3.5 w-3.5 text-burnt" strokeWidth={1.6} />
           </div>
 
           {apiOffline ? (
-            <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+            <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">
               Offline on :8000. Run{" "}
-              <code className="font-mono text-slate-300">
+              <code className="font-mono text-ink">
                 uvicorn app.main:app --reload
               </code>
             </p>
           ) : (
-            <div className="mt-2.5 space-y-1 font-mono text-[11px] text-slate-400 tabular-nums">
+            <div className="mt-2.5 space-y-1 font-mono text-[11px] text-ink-secondary tabular-nums">
               <div className="flex justify-between">
                 <span>Top-5 players</span>
-                <span className="text-slate-200">
+                <span className="font-semibold text-ink">
                   {health?.sqlite_players_count.toLocaleString() ?? "2,707"}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>RAG playbooks</span>
-                <span className="text-slate-200">
+                <span className="font-semibold text-ink">
                   {health?.chroma_playbook_chunks ?? 24} chunks
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Gemini key</span>
-                <span
-                  className={
-                    health?.gemini_api_key_configured
-                      ? "text-turf"
-                      : "text-amber-400"
-                  }
-                >
+                <span className="font-semibold text-burnt">
                   {health?.gemini_api_key_configured ? "Ready" : "Set .env"}
                 </span>
               </div>
@@ -162,8 +164,8 @@ export default function HomePage() {
         </div>
       </aside>
 
-      {/* Fluid Main Content Canvas */}
-      <main className="flex-1 p-6 lg:p-8">
+      {/* Creamy White Fluid Main Content Canvas */}
+      <main className="flex-1 bg-canvas p-6 lg:p-8">
         <div className="mx-auto max-w-[1440px]">
           {activeTab === "recruitment" && <RecruitmentWorkspace />}
           {activeTab === "matchday" && <MatchdayWorkspace />}
