@@ -140,3 +140,77 @@ def check_fpl_availability(
     return result.model_dump()
 
 
+def search_player_news(
+    player_name: str,
+    topic: str = "transfer OR injury",
+    max_results: int = 5,
+) -> list[dict[str, Any]]:
+    """Fetch recent transfer, contract, or injury news using Google News RSS with ddgs fallback."""
+    safe_limit = max(1, min(int(max_results), 10))
+    clean_player = player_name.strip()
+    clean_topic = topic.strip() or "football"
+    search_query = f'"{clean_player}" ({clean_topic}) football'
+
+    articles: list[NewsArticle] = []
+
+    # 1. Primary provider: Google News RSS (fast, reliable, structured pubDate & source)
+    try:
+        encoded = urllib.parse.quote_plus(search_query)
+        url = GOOGLE_NEWS_RSS_TEMPLATE.format(query=encoded)
+        resp = httpx.get(url, timeout=12.0, follow_redirects=True)
+        resp.raise_for_status()
+        root = ET.fromstring(resp.text)
+
+        for item in root.findall(".//item")[:safe_limit]:
+            title = (item.findtext("title") or "").strip()
+            link = (item.findtext("link") or "").strip()
+            pub_date = (item.findtext("pubDate") or "").strip() or None
+            source_el = item.find("source")
+            source_name = (
+                source_el.text.strip()
+                if source_el is not None and source_el.text
+                else None
+            )
+            if title and link:
+                articles.append(
+                    NewsArticle(
+                        title=title,
+                        url=link,
+                        published_at=pub_date,
+                        source=source_name,
+                        provider="google_news_rss",
+                    )
+                )
+    except Exception:
+        articles = []
+
+    if articles:
+        return [a.model_dump() for a in articles]
+
+    # 2. Secondary fallback provider: ddgs (yahoo backend)
+    try:
+        fallback_query = f"{clean_player} {clean_topic} football"
+        raw_hits = list(
+            DDGS().text(
+                fallback_query,
+                max_results=safe_limit,
+                backend="yahoo",
+            )
+        )
+        for hit in raw_hits:
+            title = str(hit.get("title") or "").strip()
+            href = str(hit.get("href") or "").strip()
+            body = str(hit.get("body") or "").strip() or None
+            if title and href:
+                articles.append(
+                    NewsArticle(
+                        title=title,
+                        url=href,
+                        snippet=body,
+                        provider="ddgs_yahoo",
+                    )
+                )
+    except Exception:
+        pass
+
+    return [a.model_dump() for a in articles]
