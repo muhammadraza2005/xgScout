@@ -7,7 +7,7 @@ export type FloorTone = "teal" | "gold" | "coral";
  */
 export function HalftoneFloor({
   tone = "teal",
-  heightClass = "h-12",
+  heightClass = "h-10",
 }: {
   tone?: FloorTone;
   heightClass?: string;
@@ -29,6 +29,7 @@ export function HalftoneFloor({
 
 /**
  * Signature typographic pairing: one thin Urbanist line + one chunky Bungee keyword.
+ * Metadata sits in the top kicker bar so bottom copy never collides with the halftone floor.
  */
 export function ReelHeadline({
   kicker,
@@ -53,28 +54,33 @@ export function ReelHeadline({
       : "text-ink";
 
   return (
-    <header className="relative overflow-hidden rounded-2xl border border-line bg-paper-sheet px-6 pt-5 pb-6 shadow-sheet">
-      <HalftoneFloor tone={keywordAccent === "coral" ? "coral" : "teal"} heightClass="h-9" />
-      <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
-        <div>
+    <header className="relative overflow-hidden rounded-2xl border border-line bg-paper-sheet px-6 pt-5 pb-8 shadow-sheet">
+      <HalftoneFloor
+        tone={keywordAccent === "coral" ? "coral" : "teal"}
+        heightClass="h-5"
+      />
+      <div className="relative z-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="font-mono text-xs text-ink-muted">{kicker}</div>
-          <h1 className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 leading-[1.1]">
-            <span className="font-sans text-[26px] font-light tracking-normal text-ink sm:text-[32px]">
-              {thinLead}
-            </span>
-            <span
-              className={`font-display text-[26px] tracking-normal sm:text-[34px] ${kwColor}`}
-            >
-              {keyword}
-            </span>
-          </h1>
-          {subtitle && (
-            <p className="mt-2 max-w-2xl text-[14px] font-normal leading-5 text-ink-soft">
-              {subtitle}
-            </p>
-          )}
+          {rightMeta && <div className="shrink-0">{rightMeta}</div>}
         </div>
-        {rightMeta && <div className="relative z-10">{rightMeta}</div>}
+
+        <h1 className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 leading-[1.12]">
+          <span className="font-sans text-[24px] font-light tracking-normal text-ink sm:text-[30px]">
+            {thinLead}
+          </span>
+          <span
+            className={`font-display text-[24px] tracking-normal sm:text-[32px] ${kwColor}`}
+          >
+            {keyword}
+          </span>
+        </h1>
+
+        {subtitle && (
+          <p className="mt-2 max-w-3xl text-[14px] font-normal leading-5 text-ink-soft">
+            {subtitle}
+          </p>
+        )}
       </div>
     </header>
   );
@@ -83,7 +89,7 @@ export function ReelHeadline({
 /**
  * Small purposeful props from the reel world: Trophy (top target / winner) or Rain Cloud (risk / trigger).
  */
-export function TrophyProp({ className = "h-7 w-7" }: { className?: string }) {
+export function TrophyProp({ className = "h-6 w-6" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 32 32"
@@ -113,7 +119,7 @@ export function TrophyProp({ className = "h-7 w-7" }: { className?: string }) {
   );
 }
 
-export function RainCloudProp({ className = "h-7 w-7" }: { className?: string }) {
+export function RainCloudProp({ className = "h-6 w-6" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 32 32"
@@ -144,8 +150,8 @@ function getInitials(name: string): string {
 }
 
 /**
- * Gold-outlined player cut-out SVG silhouette inside a slightly tilted gold-framed card
- * grounded on a halftone floor, with outlined readable caption.
+ * Gold-outlined player cut-out SVG silhouette inside a gold-framed card grounded on a halftone floor.
+ * Equal-height flex layout with single-line truncated pills and zero negative margins so nothing collides.
  */
 export function PlayerCutoutCard({
   playerName,
@@ -153,7 +159,7 @@ export function PlayerCutoutCard({
   role,
   metricBadge,
   floorTone = "gold",
-  tilt = "left",
+  tilt = "none",
   prop = "none",
   compact = false,
 }: {
@@ -168,9 +174,9 @@ export function PlayerCutoutCard({
 }) {
   const tiltClass =
     tilt === "left"
-      ? "-rotate-[1.2deg]"
+      ? "-rotate-[0.9deg]"
       : tilt === "right"
-      ? "rotate-[1.2deg]"
+      ? "rotate-[0.9deg]"
       : "";
   const initials = getInitials(playerName);
   const surname = playerName.trim().split(/\s+/).slice(-1)[0] || playerName;
@@ -183,32 +189,33 @@ export function PlayerCutoutCard({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-xl border-2 border-gold bg-paper-sheet shadow-cardGold ${tiltClass} ${
-        compact ? "p-3" : "p-4"
+      className={`relative flex h-full flex-col justify-between overflow-hidden rounded-xl border-2 border-gold bg-paper-sheet shadow-cardGold ${tiltClass} ${
+        compact ? "px-3.5 pt-3 pb-4" : "px-4 pt-3.5 pb-5"
       }`}
     >
       <HalftoneFloor
         tone={floorTone}
-        heightClass={compact ? "h-12" : "h-16"}
+        heightClass={compact ? "h-10" : "h-14"}
       />
 
-      {/* Top corner role & optional prop */}
-      <div className="relative z-10 flex items-start justify-between gap-2">
-        <span className="rounded bg-paper px-1.5 py-0.5 font-mono text-[11px] font-medium text-ink">
+      {/* Top row: single-line role pill + prop icon with guaranteed gap */}
+      <div className="relative z-10 flex items-center justify-between gap-2">
+        <span className="max-w-[78%] truncate rounded border border-line bg-paper px-2 py-0.5 font-mono text-[11px] font-medium text-ink">
           {role || "Starter"}
         </span>
-        {prop === "trophy" && <TrophyProp className="h-6 w-6 shrink-0" />}
-        {prop === "rain" && <RainCloudProp className="h-6 w-6 shrink-0" />}
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center">
+          {prop === "trophy" && <TrophyProp className="h-5 w-5" />}
+          {prop === "rain" && <RainCloudProp className="h-5 w-5" />}
+        </span>
       </div>
 
       {/* Die-cut footballer silhouette with thick Gold (#D9AE45) cut-out contour */}
-      <div className="relative z-10 mx-auto mt-1 flex items-center justify-center">
+      <div className="relative z-10 mx-auto my-1.5 flex items-center justify-center">
         <svg
           viewBox="0 0 120 116"
-          className={compact ? "h-24 w-24" : "h-32 w-32"}
+          className={compact ? "h-24 w-24" : "h-28 w-28"}
           aria-label={`${playerName} gold-outlined cut-out`}
         >
-          {/* Outer Gold Cut-Out Sticker Halo */}
           <g
             stroke="#D9AE45"
             strokeWidth="7"
@@ -225,7 +232,6 @@ export function PlayerCutoutCard({
             <circle cx="90" cy="103" r="6.5" />
           </g>
 
-          {/* Inner Ink Black Player Cut-Out Fill */}
           <g fill="#232126">
             <circle cx="60" cy="24" r="11" />
             {isAttacker ? (
@@ -235,20 +241,12 @@ export function PlayerCutoutCard({
             )}
           </g>
 
-          {/* Kit collar & diagonal sash in Teal or Coral */}
           <path
             d="M49 41h22l-4 25H53l-4-25Z"
-            fill={
-              floorTone === "coral"
-                ? "#E8655A"
-                : floorTone === "teal"
-                ? "#2F9C7D"
-                : "#2F9C7D"
-            }
-            opacity="0.9"
+            fill={floorTone === "coral" ? "#E8655A" : "#2F9C7D"}
+            opacity="0.92"
           />
 
-          {/* Football at boots */}
           <circle
             cx="90"
             cy="103"
@@ -258,7 +256,6 @@ export function PlayerCutoutCard({
             strokeWidth="1.8"
           />
 
-          {/* Jersey Monogram */}
           <text
             x="60"
             y="58"
@@ -272,18 +269,16 @@ export function PlayerCutoutCard({
         </svg>
       </div>
 
-      {/* Outlined Caption Over Cut-Out & Halftone Floor */}
-      <div className="relative z-10 -mt-2 text-center">
-        <div
-          className={`caption-outlined truncate font-display tracking-normal ${
-            compact ? "text-xs" : "text-sm"
-          }`}
-        >
+      {/* Outlined Caption cleanly separated below boots (no negative margin overlap) */}
+      <div className="relative z-10 mt-1 text-center">
+        <div className="caption-outlined truncate font-display text-sm tracking-normal">
           {surname}
         </div>
-        <div className="caption-outlined text-xs font-medium">{squad}</div>
+        <div className="caption-outlined truncate text-xs font-medium">
+          {squad}
+        </div>
         {metricBadge && (
-          <div className="mt-1.5 inline-block rounded border border-ink/20 bg-paper px-2 py-0.5 font-mono text-[11px] font-medium text-ink tabular-nums">
+          <div className="mt-1.5 max-w-full truncate rounded border border-ink/20 bg-paper px-2 py-0.5 font-mono text-[11px] font-medium text-ink tabular-nums">
             {metricBadge}
           </div>
         )}
@@ -308,22 +303,18 @@ export function AnalystReactionStrip({
 }) {
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-ink/20 bg-paper-sheet p-4 sm:flex-row sm:items-center">
-      {/* Monochrome B&W Reaction Frame with Vertical Lines */}
       <div className="bw-vertical-lines relative flex h-20 w-24 shrink-0 items-end justify-center overflow-hidden rounded-lg border border-ink">
         <svg
           viewBox="0 0 80 72"
           className="h-18 w-20"
           aria-label="Sporting director monochrome reaction portrait"
         >
-          {/* High-contrast B&W coach/director bust */}
           <circle cx="40" cy="24" r="12" fill="#232126" />
           <path
             d="M16 70c2-17 13-26 24-26s22 9 24 26H16Z"
             fill="#232126"
           />
-          {/* Tactician lapel collar in off-white */}
           <path d="M33 45 40 58 47 45" fill="#ECEAEE" />
-          {/* Glasses detail */}
           <rect
             x="32"
             y="21"
@@ -353,7 +344,7 @@ export function AnalystReactionStrip({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium text-ink">{verdictTitle}</span>
-          {hasWarning && <RainCloudProp className="h-5 w-5" />}
+          {hasWarning && <RainCloudProp className="h-5 w-5 shrink-0" />}
         </div>
         <ul className="mt-1.5 space-y-1 text-[13px] leading-5 text-ink-soft">
           {notes.map((n, idx) => (

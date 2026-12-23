@@ -60,120 +60,127 @@ export default function HomePage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-paper lg:flex-row">
-      {/* 256px quiet off-white sidebar on 4px grid */}
-      <aside className="w-full shrink-0 border-b border-line bg-paper-sheet p-4 lg:w-64 lg:border-r lg:border-b-0">
-        <div className="flex h-10 items-center justify-between px-2">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md border-2 border-gold bg-ink font-display text-xs text-paper">
-              xG
-            </span>
-            <div className="flex items-baseline gap-0.5 leading-none">
-              <span className="font-sans text-lg font-light text-ink">xg</span>
-              <span className="font-display text-base text-ink">SCOUT</span>
+      {/* Sticky 272px desktop sidebar so labels never wrap inside buttons and nav stays visible on scroll */}
+      <aside className="w-full shrink-0 border-b border-line bg-paper-sheet p-4 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[272px] lg:flex-col lg:justify-between lg:overflow-y-auto lg:border-r lg:border-b-0">
+        <div>
+          <div className="flex h-10 items-center justify-between px-2">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-gold bg-ink font-display text-xs text-paper">
+                xG
+              </span>
+              <div className="flex items-baseline gap-0.5 leading-none">
+                <span className="font-sans text-lg font-light text-ink">xg</span>
+                <span className="font-display text-base text-ink">SCOUT</span>
+              </div>
             </div>
-          </div>
-          <span className="font-mono text-xs text-ink-muted tabular-nums">
-            v0.5
-          </span>
-        </div>
-
-        <div className="mt-6 mb-2 px-2 text-xs text-ink-muted">Workspaces</div>
-        <nav className="space-y-1">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[14px] transition-colors duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold ${
-                  isActive
-                    ? "border-2 border-gold bg-paper font-medium text-ink shadow-sheet"
-                    : "text-ink-soft hover:bg-paper hover:text-ink"
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <span className="inline-flex w-4 items-center justify-center">
-                    <Icon
-                      className={`h-4 w-4 ${
-                        isActive ? "text-ink" : "text-ink-muted"
-                      }`}
-                      strokeWidth={1.5}
-                    />
-                  </span>
-                  <span>{item.label}</span>
-                </span>
-                <span className="flex items-center gap-1.5 font-mono text-xs text-ink-muted tabular-nums">
-                  {isActive && (
-                    <span className="h-2 w-2 rounded-full bg-teal" />
-                  )}
-                  <span>{item.index}</span>
-                </span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="mt-6 mb-2 px-2 text-xs text-ink-muted">Data layer</div>
-        <div className="relative overflow-hidden rounded-xl border border-line bg-paper px-4 pt-4 pb-6">
-          <HalftoneFloor
-            tone={apiOffline ? "coral" : "teal"}
-            heightClass="h-4"
-          />
-          <div className="relative z-10 flex items-center justify-between text-xs">
-            <span className="flex items-center gap-2 font-medium text-ink">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  apiOffline ? "bg-coral" : "bg-teal"
-                }`}
-              />
-              FastAPI engine
+            <span className="font-mono text-xs text-ink-muted tabular-nums">
+              v0.5
             </span>
-            <span className="font-mono text-ink-muted tabular-nums">:8000</span>
           </div>
 
-          {apiOffline ? (
-            <p className="relative z-10 mt-2.5 text-xs leading-5 text-ink-soft">
-              Start backend with{" "}
-              <code className="font-mono text-ink">
-                uvicorn app.main:app --reload
-              </code>
-            </p>
-          ) : (
-            <div className="relative z-10 mt-3 space-y-1.5 text-xs text-ink-soft">
-              <div className="flex justify-between">
-                <span>Top-5 players</span>
-                <span className="font-mono font-medium text-ink tabular-nums">
-                  {health?.sqlite_players_count.toLocaleString() ?? "2,707"}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span>Playbook chunks</span>
-                <span className="font-mono font-medium text-ink tabular-nums">
-                  {health?.chroma_playbook_chunks ?? 24}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span>Gemini key</span>
-                <span
-                  className={`font-mono font-medium ${
-                    health?.gemini_api_key_configured
-                      ? "text-teal-dark"
-                      : "text-coral-dark"
+          <div className="mt-6 mb-2 px-2 text-xs text-ink-muted">Workspaces</div>
+          <nav className="space-y-1.5">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-[13.5px] leading-5 transition-colors duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold ${
+                    isActive
+                      ? "border-2 border-gold bg-paper font-medium text-ink shadow-sheet"
+                      : "border-2 border-transparent text-ink-soft hover:bg-paper hover:text-ink"
                   }`}
                 >
-                  {health?.gemini_api_key_configured ? "Ready" : "Set .env"}
-                </span>
-              </div>
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span className="inline-flex w-4 shrink-0 items-center justify-center">
+                      <Icon
+                        className={`h-4 w-4 ${
+                          isActive ? "text-ink" : "text-ink-muted"
+                        }`}
+                        strokeWidth={1.5}
+                      />
+                    </span>
+                    <span className="whitespace-nowrap">{item.label}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1.5 font-mono text-xs text-ink-muted tabular-nums">
+                    {isActive && (
+                      <span className="h-2 w-2 rounded-full bg-teal" />
+                    )}
+                    <span>{item.index}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="mt-6 lg:mt-0 lg:pb-12">
+          <div className="mb-2 px-2 text-xs text-ink-muted">Data layer</div>
+          <div className="relative overflow-hidden rounded-xl border border-line bg-paper px-4 pt-4 pb-6">
+            <HalftoneFloor
+              tone={apiOffline ? "coral" : "teal"}
+              heightClass="h-3.5"
+            />
+            <div className="relative z-10 flex items-center justify-between text-xs">
+              <span className="flex items-center gap-2 font-medium text-ink">
+                <span
+                  className={`h-2 w-2 shrink-0 rounded-full ${
+                    apiOffline ? "bg-coral" : "bg-teal"
+                  }`}
+                />
+                FastAPI engine
+              </span>
+              <span className="font-mono text-ink-muted tabular-nums">:8000</span>
             </div>
-          )}
+
+            {apiOffline ? (
+              <p className="relative z-10 mt-2.5 text-xs leading-5 text-ink-soft">
+                Start backend with{" "}
+                <code className="font-mono text-ink">
+                  uvicorn app.main:app --reload
+                </code>
+              </p>
+            ) : (
+              <div className="relative z-10 mt-3 space-y-1.5 text-xs text-ink-soft">
+                <div className="flex justify-between gap-2">
+                  <span>Top-5 players</span>
+                  <span className="font-mono font-medium text-ink tabular-nums">
+                    {health?.sqlite_players_count.toLocaleString() ?? "2,707"}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span>Playbook chunks</span>
+                  <span className="font-mono font-medium text-ink tabular-nums">
+                    {health?.chroma_playbook_chunks ?? 24}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span>Gemini key</span>
+                  <span
+                    className={`font-mono font-medium ${
+                      health?.gemini_api_key_configured
+                        ? "text-teal-dark"
+                        : "text-coral-dark"
+                    }`}
+                  >
+                    {health?.gemini_api_key_configured ? "Ready" : "Set .env"}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </aside>
 
-      {/* 60% Off-white paper main canvas */}
-      <main className="flex-1 bg-paper p-6 lg:p-8">
-        <div key={activeTab} className="mx-auto max-w-[1440px] animate-enter">
+      {/* min-w-0 prevents Flexbox intrinsic table width from overflowing 1024px viewports */}
+      <main className="min-w-0 flex-1 bg-paper p-5 sm:p-6 lg:p-8">
+        <div
+          key={activeTab}
+          className="mx-auto w-full max-w-[1440px] animate-enter"
+        >
           {activeTab === "recruitment" && <RecruitmentWorkspace />}
           {activeTab === "matchday" && <MatchdayWorkspace />}
           {activeTab === "explorer" && <PlayerExplorerWorkspace />}

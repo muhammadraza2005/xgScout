@@ -37,7 +37,6 @@ export function SplitScreenDuel({
   const safeRightIdx = rightIdx < players.length && rightIdx > 0 ? rightIdx : 1;
   const right = players[safeRightIdx];
 
-  // Count category wins to award the Trophy prop
   let leftWins = 0;
   let rightWins = 0;
   for (const m of metrics) {
@@ -56,7 +55,6 @@ export function SplitScreenDuel({
 
   return (
     <section className="overflow-hidden rounded-2xl border-2 border-gold bg-paper-sheet shadow-sheet">
-      {/* Header bar with thin Urbanist + chunky Bungee keyword */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-paper px-6 py-4">
         <div className="flex flex-wrap items-baseline gap-2">
           <span className="font-sans text-lg font-light text-ink">
@@ -66,7 +64,7 @@ export function SplitScreenDuel({
         </div>
 
         {players.length > 2 && (
-          <div className="flex items-center gap-1.5 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <span className="text-ink-muted">Challenger:</span>
             {players.slice(1).map((cand, idx) => {
               const actualIdx = idx + 1;
@@ -90,12 +88,11 @@ export function SplitScreenDuel({
         )}
       </div>
 
-      {/* 50 / 50 Split-Screen Stage with Teal & Coral Halftone Floors + Gold Cut-Outs */}
+      {/* 50 / 50 Split-Screen Stage */}
       <div className="relative grid grid-cols-1 border-b border-line md:grid-cols-2">
-        {/* Left Contender Stage (Teal Halftone Floor) */}
-        <div className="relative flex flex-col items-center justify-between gap-4 overflow-hidden border-b border-line bg-paper p-6 md:border-r md:border-b-0">
-          <HalftoneFloor tone="teal" heightClass="h-20" />
-          <div className="relative z-10 w-full max-w-[210px]">
+        <div className="relative flex flex-col items-center justify-between gap-4 overflow-hidden border-b border-line bg-paper px-6 pt-6 pb-7 md:border-r md:border-b-0">
+          <HalftoneFloor tone="teal" heightClass="h-16" />
+          <div className="relative z-10 w-full max-w-[220px]">
             <PlayerCutoutCard
               playerName={left.playerName}
               squad={left.squad}
@@ -106,17 +103,16 @@ export function SplitScreenDuel({
               metricBadge={`${leftWins} categories led`}
             />
           </div>
-          <div className="relative z-10 text-center">
+          <div className="relative z-10 max-w-full text-center">
             <div className="font-sans text-sm font-light text-ink-soft">
               {left.squad} {left.age ? `· Age ${Math.round(left.age)}` : ""}
             </div>
-            <div className="caption-outlined font-display text-xl text-ink">
+            <div className="caption-outlined truncate font-display text-lg text-ink sm:text-xl">
               {left.playerName}
             </div>
           </div>
         </div>
 
-        {/* Center VS Medallion */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-1/2 left-1/2 z-20 hidden -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-gold bg-ink px-3 py-2 font-display text-sm text-paper shadow-cardGold md:flex"
@@ -124,10 +120,9 @@ export function SplitScreenDuel({
           VS
         </div>
 
-        {/* Right Contender Stage (Coral Halftone Floor) */}
-        <div className="relative flex flex-col items-center justify-between gap-4 overflow-hidden bg-paper p-6">
-          <HalftoneFloor tone="coral" heightClass="h-20" />
-          <div className="relative z-10 w-full max-w-[210px]">
+        <div className="relative flex flex-col items-center justify-between gap-4 overflow-hidden bg-paper px-6 pt-6 pb-7">
+          <HalftoneFloor tone="coral" heightClass="h-16" />
+          <div className="relative z-10 w-full max-w-[220px]">
             <PlayerCutoutCard
               playerName={right.playerName}
               squad={right.squad}
@@ -138,19 +133,19 @@ export function SplitScreenDuel({
               metricBadge={`${rightWins} categories led`}
             />
           </div>
-          <div className="relative z-10 text-center">
+          <div className="relative z-10 max-w-full text-center">
             <div className="font-sans text-sm font-light text-ink-soft">
               {right.squad} {right.age ? `· Age ${Math.round(right.age)}` : ""}
             </div>
-            <div className="caption-outlined font-display text-xl text-ink">
+            <div className="caption-outlined truncate font-display text-lg text-ink sm:text-xl">
               {right.playerName}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Mirrored Split-Screen Metric Bars */}
-      <div className="divide-y divide-line bg-paper-sheet px-6 py-3">
+      {/* Responsive Mirrored Split-Screen Metric Bars */}
+      <div className="divide-y divide-line bg-paper-sheet px-5 py-3 sm:px-6">
         {metrics.map((m) => {
           const lv =
             typeof left.metrics[m.key] === "number"
@@ -163,8 +158,10 @@ export function SplitScreenDuel({
           if (lv === null && rv === null) return null;
 
           const maxV = Math.max(lv ?? 0, rv ?? 0, 0.01);
-          const lPct = lv !== null ? Math.max(5, Math.min(100, (lv / maxV) * 100)) : 0;
-          const rPct = rv !== null ? Math.max(5, Math.min(100, (rv / maxV) * 100)) : 0;
+          const lPct =
+            lv !== null ? Math.max(5, Math.min(100, (lv / maxV) * 100)) : 0;
+          const rPct =
+            rv !== null ? Math.max(5, Math.min(100, (rv / maxV) * 100)) : 0;
 
           let leftLeads = false;
           let rightLeads = false;
@@ -187,10 +184,13 @@ export function SplitScreenDuel({
           return (
             <div
               key={m.key}
-              className="grid grid-cols-12 items-center gap-3 py-2.5 text-xs"
+              className="grid grid-cols-1 gap-1.5 py-2.5 text-xs sm:grid-cols-12 sm:items-center sm:gap-3"
             >
-              {/* Left Figure + Right-Aligned Bar */}
-              <div className="col-span-4 flex items-center gap-2.5">
+              <div className="text-center font-sans text-[13px] font-medium text-ink sm:order-2 sm:col-span-4">
+                {m.label}
+              </div>
+
+              <div className="flex items-center gap-2.5 sm:order-1 sm:col-span-4">
                 <span
                   className={`w-16 shrink-0 font-mono tabular-nums ${
                     leftLeads ? "font-medium text-ink" : "text-ink-muted"
@@ -208,13 +208,7 @@ export function SplitScreenDuel({
                 </div>
               </div>
 
-              {/* Center Metric Label */}
-              <div className="col-span-4 text-center font-sans text-[13px] font-medium text-ink">
-                {m.label}
-              </div>
-
-              {/* Left-Aligned Bar + Right Figure */}
-              <div className="col-span-4 flex items-center gap-2.5">
+              <div className="flex items-center gap-2.5 sm:order-3 sm:col-span-4">
                 <div className="flex h-2.5 flex-1 justify-start overflow-hidden rounded bg-paper-well">
                   <div
                     className={`h-full rounded ${
