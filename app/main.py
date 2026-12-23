@@ -27,11 +27,15 @@ from app.tools.rag_tools import PLAYBOOKS_COLLECTION, _get_chroma_client, index_
 
 
 def _warm_chroma_if_empty() -> None:
-    """Ensure tactical playbooks are indexed into ChromaDB on cold server boot."""
+    """Ensure all Markdown tactical playbooks in `knowledge_base/` are indexed in ChromaDB."""
     try:
         client = _get_chroma_client()
         existing = {c.name for c in client.list_collections()}
-        if PLAYBOOKS_COLLECTION not in existing or client.get_collection(PLAYBOOKS_COLLECTION).count() == 0:
+        expected_min = len(list(settings.knowledge_base_dir.glob("*.md"))) * 3
+        if (
+            PLAYBOOKS_COLLECTION not in existing
+            or client.get_collection(PLAYBOOKS_COLLECTION).count() < expected_min
+        ):
             index_knowledge_base(reset=False)
     except Exception:
         pass

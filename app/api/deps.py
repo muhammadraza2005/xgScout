@@ -11,6 +11,7 @@ from app.agents import (
     CommitteeLLMBackend,
     MissingGeminiAPIKeyError,
     build_recruitment_graph,
+    build_tactical_briefing_graph,
     has_gemini_api_key,
 )
 from app.persistence import ManagedSqliteCheckpointer, SessionStore
@@ -42,6 +43,12 @@ class AppRuntime:
             backend=self.llm_backend,
             checkpointer=self.checkpointer.saver,
             fetch_live_feeds=False,
+        )
+
+    def get_tactical_graph(self, fetch_live_feeds: bool = True) -> CompiledStateGraph:
+        return build_tactical_briefing_graph(
+            backend=self.llm_backend,
+            fetch_live_feeds=fetch_live_feeds,
         )
 
 
