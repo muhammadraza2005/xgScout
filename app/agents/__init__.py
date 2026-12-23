@@ -22,6 +22,10 @@ from app.agents.state import (
     SynthesisTargetVerdict,
     TacticalAnalystOutput,
 )
+from app.agents.tactical_graph import (
+    TacticalBriefingState,
+    build_tactical_briefing_graph,
+)
 
 __all__ = [
     "CommitteeLLMBackend",
@@ -34,7 +38,9 @@ __all__ = [
     "ReportSynthesisOutput",
     "SynthesisTargetVerdict",
     "TacticalAnalystOutput",
+    "TacticalBriefingState",
     "build_recruitment_graph",
+    "build_tactical_briefing_graph",
     "CHECKPOINT_ALLOWED_TYPES",
     "create_checkpoint_serializer",
     "create_memory_checkpointer",
