@@ -40,21 +40,21 @@ export function MetricComparisonChart({
   if (players.length === 0) return null;
 
   return (
-    <div className="rounded-xl border border-line bg-card p-6 shadow-card">
+    <div className="rounded-2xl border border-line bg-paper-sheet p-6 shadow-sheet">
       <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-4">
         <div>
           <h3 className="text-base font-medium text-ink">{title}</h3>
           {subtitle && (
-            <p className="mt-1 text-[13px] text-ink-secondary">{subtitle}</p>
+            <p className="mt-1 text-[13px] text-ink-soft">{subtitle}</p>
           )}
         </div>
         <div className="flex items-center gap-4 text-xs text-ink-muted">
-          <span className="inline-flex items-center gap-1.5 text-ink-secondary">
-            <span className="h-2 w-2 rounded-sm bg-ember" />
+          <span className="inline-flex items-center gap-1.5 text-ink">
+            <span className="h-2.5 w-2.5 rounded-sm bg-teal" />
             Leader
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-sm bg-[#CFC7B8]" />
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#C8C4D0]" />
             Peer
           </span>
         </div>
@@ -102,7 +102,7 @@ export function MetricComparisonChart({
                       <div className="col-span-4 truncate sm:col-span-3">
                         <span
                           className={
-                            isLeader ? "font-medium text-ink" : "text-ink-secondary"
+                            isLeader ? "font-medium text-ink" : "text-ink-soft"
                           }
                         >
                           {p.playerName}
@@ -110,10 +110,10 @@ export function MetricComparisonChart({
                       </div>
 
                       <div className="col-span-6 sm:col-span-7">
-                        <div className="h-2 w-full overflow-hidden rounded bg-panel">
+                        <div className="h-2.5 w-full overflow-hidden rounded bg-paper-well">
                           <div
                             className={`h-full rounded ${
-                              isLeader ? "bg-ember" : "bg-[#CFC7B8]"
+                              isLeader ? "bg-teal" : "bg-[#C8C4D0]"
                             }`}
                             style={{ width: `${pct}%` }}
                           />
@@ -123,7 +123,9 @@ export function MetricComparisonChart({
                       <div className="col-span-2 text-right font-mono text-xs tabular-nums">
                         <span
                           className={
-                            isLeader ? "font-medium text-ember" : "text-ink-secondary"
+                            isLeader
+                              ? "font-medium text-ink"
+                              : "text-ink-soft"
                           }
                         >
                           {val !== null
