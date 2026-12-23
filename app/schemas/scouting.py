@@ -182,3 +182,107 @@ class NewsArticle(BaseModel):
     provider: Literal["google_news_rss", "ddgs_yahoo"] = "google_news_rss"
 
 
+# ---------------------------------------------------------------------------
+# 3. Multi-Agent Recruitment Committee Contracts (Module 3)
+# ---------------------------------------------------------------------------
+
+
+class PlayerCandidate(BaseModel):
+    """Shortlisted candidate surfaced by the quantitative Data Scout agent."""
+
+    player_name: str
+    squad: str
+    league: str
+    age: float | None = None
+    sub_position: str | None = None
+    foot: str | None = None
+    minutes: int
+    market_value_eur_m: float | None = None
+    contract_expiration_date: str | None = None
+    key_metrics: dict[str, float | int | None] = Field(
+        default_factory=dict,
+        description="Role-specific per-90 and percentage metrics supporting selection.",
+    )
+    data_scout_rationale: str
+
+
+class TacticalEvaluation(BaseModel):
+    """Qualitative & benchmark evaluation produced by the Tactical Fit Analyst agent."""
+
+    player_name: str
+    target_role: str
+    tactical_fit_score: float = Field(..., ge=0.0, le=10.0)
+    benchmark_alignment: list[str] = Field(
+        default_factory=list,
+        description="Specific comparisons against retrieved tactical playbook benchmarks.",
+    )
+    tactical_strengths: list[str] = Field(default_factory=list)
+    tactical_concerns: list[str] = Field(default_factory=list)
+    system_fit_summary: str
+
+
+class MarketRiskAssessment(BaseModel):
+    """Financial, contract, and live injury/transfer evaluation by the Market & Risk Scout."""
+
+    player_name: str
+    market_value_eur_m: float | None = None
+    contract_expiration_date: str | None = None
+    contract_leverage: Literal[
+        "high_leverage_expiring",
+        "moderate",
+        "locked_long_term",
+        "unknown",
+    ] = "unknown"
+    availability_status: str = "Unknown (non-EPL or no injury flag)"
+    injury_and_news_flags: list[str] = Field(default_factory=list)
+    value_for_money_score: float = Field(..., ge=0.0, le=10.0)
+    risk_level: Literal["low", "medium", "high"] = "low"
+    risk_summary: str
+
+
+class DirectorReview(BaseModel):
+    """Sporting Director reflection gate deciding whether to approve or request a revision loop."""
+
+    approved: bool
+    revision_target: Literal[
+        "none",
+        "data_scout",
+        "tactical_analyst",
+        "market_scout",
+    ] = "none"
+    critique_notes: list[str] = Field(default_factory=list)
+    feedback_instructions: str = ""
+
+
+class RecommendedTarget(BaseModel):
+    """Synthesized dossier for a final recommended recruitment target."""
+
+    rank: int = Field(..., ge=1)
+    player_name: str
+    squad: str
+    league: str
+    age: float | None = None
+    market_value_eur_m: float | None = None
+    overall_score: float = Field(..., ge=0.0, le=10.0)
+    recommendation_tier: Literal[
+        "Priority Sign",
+        "Strong Alternative",
+        "Monitor / Developmental",
+    ]
+    candidate_data: PlayerCandidate
+    tactical_evaluation: TacticalEvaluation
+    market_risk: MarketRiskAssessment
+    executive_verdict: str
+
+
+class ScoutingReport(BaseModel):
+    """Final multi-agent committee recruitment dossier."""
+
+    brief: ScoutingBrief
+    executive_summary: str
+    recommendations: list[RecommendedTarget]
+    rejected_or_flagged_notes: list[str] = Field(default_factory=list)
+    revision_count: int = 0
+    generated_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc)
+    )
