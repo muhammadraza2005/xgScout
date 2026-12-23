@@ -15,6 +15,12 @@ import type {
   SquadTacticalProfile,
 } from "@/lib/types";
 import { AgentStreamPanel, type StepDefinition } from "./AgentStreamPanel";
+import {
+  AnalystReactionStrip,
+  HalftoneFloor,
+  PlayerCutoutCard,
+  ReelHeadline,
+} from "./ReelPrimitives";
 import { TacticalPitchCard } from "./TacticalPitchCard";
 
 const MATCHDAY_STEPS: StepDefinition[] = [
@@ -57,7 +63,9 @@ export function MatchdayWorkspace() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [completedNodes, setCompletedNodes] = useState<string[]>([]);
   const [logs, setLogs] = useState<string[]>([]);
-  const [briefing, setBriefing] = useState<MatchdayTacticalBriefing | null>(null);
+  const [briefing, setBriefing] = useState<MatchdayTacticalBriefing | null>(
+    null
+  );
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -117,7 +125,7 @@ export function MatchdayWorkspace() {
       if ((err as Error).name !== "AbortError") {
         if (err instanceof ApiError && err.status === 503) {
           setErrorBanner(
-            "GEMINI_API_KEY is missing in .env. Notice the SQLite opposition profile below works immediately offline across all 96 Top-5-League clubs."
+            "GEMINI_API_KEY is missing in .env. Notice the SQLite opposition profile and gold-outlined player cut-outs below already work offline across all 96 European clubs."
           );
         } else {
           setErrorBanner((err as Error).message);
@@ -129,26 +137,26 @@ export function MatchdayWorkspace() {
     }
   };
 
+  const leadThreat = snapshot?.top_goal_threats[0];
+  const leadHub = snapshot?.top_progression_hubs[0];
+  const leadTrigger = snapshot?.statistical_vulnerabilities[0];
+
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
-        <div>
-          <div className="font-mono text-xs text-ink-muted">02 · Matchday</div>
-          <h1 className="mt-1 text-[28px] font-medium leading-[1.15] text-ink">
-            Opposition tactical briefing
-          </h1>
-          <p className="mt-1.5 max-w-2xl text-[14px] text-ink-secondary">
-            Profile starter tendencies, build-up hubs, pressing triggers, and live injury availability for any Top-5 European League opponent
-          </p>
-        </div>
-        <span className="font-mono text-xs text-ink-muted tabular-nums">
-          {squads.length || 96} clubs indexed
-        </span>
-      </header>
+      <ReelHeadline
+        kicker="02 · Opposition analysis"
+        thinLead="Dissect the opponent structure before"
+        keyword="KICKOFF"
+        subtitle="Profile starter tendencies, progression hubs, pressing triggers, and live availability across all 96 Top-5 European League squads"
+        rightMeta={
+          <span className="font-mono text-xs text-ink-muted tabular-nums">
+            {squads.length || 96} clubs indexed
+          </span>
+        }
+      />
 
-      {/* Asymmetric split: 8-col configuration card beside 4-col tactical pitch diagram */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="rounded-xl border border-line bg-card p-6 shadow-card lg:col-span-8">
+        <div className="rounded-2xl border border-line bg-paper-sheet p-6 shadow-sheet lg:col-span-8">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label className="block text-xs font-medium text-ink">
@@ -157,7 +165,7 @@ export function MatchdayWorkspace() {
               <select
                 value={opponentSquad}
                 onChange={(e) => setOpponentSquad(e.target.value)}
-                className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-canvas px-3 text-[13px] text-ink focus:border-ember focus:outline-none"
+                className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-paper px-3 text-[13px] text-ink focus:border-teal focus:outline-none"
               >
                 {squads.length > 0 ? (
                   squads.map((s) => (
@@ -178,7 +186,7 @@ export function MatchdayWorkspace() {
               <select
                 value={ourSquad}
                 onChange={(e) => setOurSquad(e.target.value)}
-                className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-canvas px-3 text-[13px] text-ink focus:border-ember focus:outline-none"
+                className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-paper px-3 text-[13px] text-ink focus:border-teal focus:outline-none"
               >
                 <option value="">Neutral reference</option>
                 {squads.map((s) => (
@@ -196,7 +204,7 @@ export function MatchdayWorkspace() {
               <select
                 value={ourFormation}
                 onChange={(e) => setOurFormation(e.target.value)}
-                className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-canvas px-3 font-mono text-[13px] text-ink focus:border-ember focus:outline-none"
+                className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-paper px-3 font-mono text-[13px] text-ink focus:border-teal focus:outline-none"
               >
                 {FORMATIONS.map((f) => (
                   <option key={f} value={f}>
@@ -215,7 +223,7 @@ export function MatchdayWorkspace() {
               type="text"
               value={tacticalFocus}
               onChange={(e) => setTacticalFocus(e.target.value)}
-              className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-canvas px-3 text-[13px] text-ink focus:border-ember focus:outline-none"
+              className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-paper px-3 text-[13px] text-ink focus:border-teal focus:outline-none"
             />
           </div>
 
@@ -224,9 +232,9 @@ export function MatchdayWorkspace() {
               <button
                 type="button"
                 onClick={handleStreamBriefing}
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-ember px-4 text-[14px] font-medium text-[#FDFBF7] transition-[background-color,transform] duration-150 ease-out hover:bg-ember-hover active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
+                className="inline-flex h-10 items-center gap-2 rounded-lg border-2 border-ink bg-teal px-4 text-[14px] font-medium text-ink transition-[background-color,transform] duration-150 ease-out hover:bg-gold active:scale-[0.98]"
               >
-                <Play className="h-4 w-4" strokeWidth={1.5} />
+                <Play className="h-4 w-4 text-ink" strokeWidth={1.75} />
                 Stream briefing
               </button>
             ) : (
@@ -236,18 +244,18 @@ export function MatchdayWorkspace() {
                   abortRef.current?.abort();
                   setIsStreaming(false);
                 }}
-                className="inline-flex h-10 items-center gap-2 rounded-lg border border-line-strong bg-panel px-4 text-[14px] font-medium text-ink"
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-ink bg-coral-soft px-4 text-[14px] font-medium text-ink"
               >
-                <Square className="h-4 w-4 text-[#dc2626]" strokeWidth={1.5} />
+                <Square className="h-4 w-4 text-ink" strokeWidth={1.75} />
                 Stop stream
               </button>
             )}
           </div>
 
           {errorBanner && (
-            <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-ember/30 bg-ember-subtle p-3.5 text-xs leading-5 text-ink">
+            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-coral bg-coral-soft p-3.5 text-xs leading-5 text-ink">
               <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-ember"
+                className="mt-0.5 h-4 w-4 shrink-0 text-ink"
                 strokeWidth={1.5}
               />
               <span>{errorBanner}</span>
@@ -273,23 +281,22 @@ export function MatchdayWorkspace() {
         />
       )}
 
-      {/* SQLite Opposition Profile: 4 equal 28px stat cards above 3 breakdown lists */}
       {snapshot && (
-        <section className="space-y-4">
+        <section className="space-y-5">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <div>
-              <span className="font-mono text-xs text-ember">
-                {snapshot.league}
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="font-sans text-xl font-light text-ink">
+                {snapshot.league} dossier on
               </span>
-              <h2 className="mt-0.5 text-xl font-medium text-ink">
-                {snapshot.squad} statistical profile
-              </h2>
+              <span className="font-display text-2xl text-ink">
+                {snapshot.squad}
+              </span>
             </div>
             <div className="flex flex-wrap gap-2">
               {snapshot.tactical_style_tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded border border-line bg-card px-2.5 py-1 text-xs text-ink-secondary"
+                  className="rounded-md border border-gold bg-paper-sheet px-2.5 py-1 text-xs font-medium text-ink"
                 >
                   {tag}
                 </span>
@@ -297,77 +304,98 @@ export function MatchdayWorkspace() {
             </div>
           </div>
 
-          {/* 4 compact stat cards: label + 28px tabular figure + context line (unslop stat card pass) */}
+          {/* 4 Stat Cards with Bungee figures and subtle Halftone Floors */}
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <div className="rounded-xl border border-line bg-card p-5 shadow-card">
-              <div className="text-xs text-ink-muted">Pass completion</div>
-              <div className="mt-2 font-mono text-[28px] font-medium leading-none text-ink tabular-nums">
+            <div className="relative overflow-hidden rounded-2xl border border-line bg-paper-sheet p-5 shadow-sheet">
+              <HalftoneFloor tone="teal" heightClass="h-8" />
+              <div className="relative z-10 text-xs text-ink-muted">
+                Pass completion
+              </div>
+              <div className="relative z-10 mt-2 font-display text-[28px] leading-none text-ink tabular-nums">
                 {loadingSnapshot
                   ? "…"
                   : `${snapshot.outfield_averages.pass_cmp_pct.toFixed(1)}%`}
               </div>
-              <div className="mt-2 text-xs text-ink-secondary">
+              <div className="relative z-10 mt-2 text-xs text-ink-soft">
                 Outfield regulars (450+ mins)
               </div>
             </div>
 
-            <div className="rounded-xl border border-line bg-card p-5 shadow-card">
-              <div className="text-xs text-ink-muted">Progressive passes</div>
-              <div className="mt-2 font-mono text-[28px] font-medium leading-none text-ink tabular-nums">
+            <div className="relative overflow-hidden rounded-2xl border border-line bg-paper-sheet p-5 shadow-sheet">
+              <HalftoneFloor tone="gold" heightClass="h-8" />
+              <div className="relative z-10 text-xs text-ink-muted">
+                Progressive passes
+              </div>
+              <div className="relative z-10 mt-2 font-display text-[28px] leading-none text-ink tabular-nums">
                 {loadingSnapshot
                   ? "…"
                   : snapshot.outfield_averages.prog_passes_p90.toFixed(2)}
               </div>
-              <div className="mt-2 text-xs text-ink-secondary">
+              <div className="relative z-10 mt-2 text-xs text-ink-soft">
                 Per 90 starter average
               </div>
             </div>
 
-            <div className="rounded-xl border border-line bg-card p-5 shadow-card">
-              <div className="text-xs text-ink-muted">Shot creation</div>
-              <div className="mt-2 font-mono text-[28px] font-medium leading-none text-ink tabular-nums">
+            <div className="relative overflow-hidden rounded-2xl border border-line bg-paper-sheet p-5 shadow-sheet">
+              <HalftoneFloor tone="teal" heightClass="h-8" />
+              <div className="relative z-10 text-xs text-ink-muted">
+                Shot creation
+              </div>
+              <div className="relative z-10 mt-2 font-display text-[28px] leading-none text-ink tabular-nums">
                 {loadingSnapshot
                   ? "…"
                   : snapshot.outfield_averages.sca_p90.toFixed(2)}
               </div>
-              <div className="mt-2 text-xs text-ink-secondary">
-                SCA per 90 · {snapshot.total_goals} league goals
+              <div className="relative z-10 mt-2 text-xs text-ink-soft">
+                SCA per 90 · {snapshot.total_goals} goals
               </div>
             </div>
 
-            <div className="rounded-xl border border-line bg-card p-5 shadow-card">
-              <div className="text-xs text-ink-muted">Squad valuation</div>
-              <div className="mt-2 font-mono text-[28px] font-medium leading-none text-ember tabular-nums">
+            <div className="relative overflow-hidden rounded-2xl border border-line bg-paper-sheet p-5 shadow-sheet">
+              <HalftoneFloor tone="gold" heightClass="h-8" />
+              <div className="relative z-10 text-xs text-ink-muted">
+                Squad valuation
+              </div>
+              <div className="relative z-10 mt-2 font-display text-[28px] leading-none text-ink tabular-nums">
                 {loadingSnapshot
                   ? "…"
-                  : `€${snapshot.total_market_value_eur_m.toFixed(1)}M`}
+                  : `€${snapshot.total_market_value_eur_m.toFixed(0)}M`}
               </div>
-              <div className="mt-2 text-xs text-ink-secondary">
+              <div className="relative z-10 mt-2 text-xs text-ink-soft">
                 {snapshot.squad_size} registered players
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-xl border border-line bg-card p-5 shadow-card">
-              <h3 className="text-[13px] font-medium text-ink">
+          {/* 3 Gold-Outlined Cut-Out Spotlight Cards + Detailed Lists */}
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {/* Goal Threat Spotlight (Coral ~10% Floor) */}
+            <div className="space-y-3 rounded-2xl border border-line bg-paper-sheet p-5 shadow-sheet">
+              {leadThreat && (
+                <PlayerCutoutCard
+                  playerName={leadThreat.player_name}
+                  squad={`${leadThreat.goals} league goals`}
+                  role={leadThreat.sub_position || "Goal Threat"}
+                  metricBadge={`${(leadThreat.npxg_p90 ?? 0).toFixed(2)} npxG/90`}
+                  floorTone="coral"
+                  tilt="left"
+                  prop="trophy"
+                  compact
+                />
+              )}
+              <h3 className="pt-1 text-[13px] font-medium text-ink">
                 Primary goal threats
               </h3>
-              <div className="mt-3 space-y-2.5">
+              <div className="space-y-2">
                 {snapshot.top_goal_threats.map((p) => (
                   <div
                     key={p.player_name}
-                    className="flex items-baseline justify-between border-t border-line pt-2.5 first:border-t-0 first:pt-0"
+                    className="flex items-baseline justify-between border-t border-line pt-2 text-xs"
                   >
-                    <div>
-                      <div className="text-[13px] font-medium text-ink">
-                        {p.player_name}
-                      </div>
-                      <div className="text-xs text-ink-muted">
-                        {p.sub_position || p.pos_group} · {p.goals} goals
-                      </div>
-                    </div>
-                    <span className="font-mono text-xs text-ink tabular-nums">
+                    <span className="font-medium text-ink">
+                      {p.player_name}
+                    </span>
+                    <span className="font-mono text-ink-soft tabular-nums">
                       {(p.npxg_p90 ?? 0).toFixed(2)} npxG/90
                     </span>
                   </div>
@@ -375,26 +403,33 @@ export function MatchdayWorkspace() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-line bg-card p-5 shadow-card">
-              <h3 className="text-[13px] font-medium text-ink">
+            {/* Build-Up Hub Spotlight (Teal Floor) */}
+            <div className="space-y-3 rounded-2xl border border-line bg-paper-sheet p-5 shadow-sheet">
+              {leadHub && (
+                <PlayerCutoutCard
+                  playerName={leadHub.player_name}
+                  squad={`${(leadHub.pass_cmp_pct ?? 0).toFixed(1)}% completion`}
+                  role={leadHub.sub_position || "Build-Up Hub"}
+                  metricBadge={`${(leadHub.prog_passes_p90 ?? 0).toFixed(2)} PrgP/90`}
+                  floorTone="teal"
+                  tilt="none"
+                  prop="trophy"
+                  compact
+                />
+              )}
+              <h3 className="pt-1 text-[13px] font-medium text-ink">
                 Build-up progression hubs
               </h3>
-              <div className="mt-3 space-y-2.5">
+              <div className="space-y-2">
                 {snapshot.top_progression_hubs.map((p) => (
                   <div
                     key={p.player_name}
-                    className="flex items-baseline justify-between border-t border-line pt-2.5 first:border-t-0 first:pt-0"
+                    className="flex items-baseline justify-between border-t border-line pt-2 text-xs"
                   >
-                    <div>
-                      <div className="text-[13px] font-medium text-ink">
-                        {p.player_name}
-                      </div>
-                      <div className="text-xs text-ink-muted">
-                        {p.sub_position || p.pos_group} ·{" "}
-                        {(p.pass_cmp_pct ?? 0).toFixed(1)}% completion
-                      </div>
-                    </div>
-                    <span className="font-mono text-xs text-ink tabular-nums">
+                    <span className="font-medium text-ink">
+                      {p.player_name}
+                    </span>
+                    <span className="font-mono text-ink-soft tabular-nums">
                       {(p.prog_passes_p90 ?? 0).toFixed(2)} PrgP/90
                     </span>
                   </div>
@@ -402,32 +437,41 @@ export function MatchdayWorkspace() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-line bg-card p-5 shadow-card">
-              <h3 className="text-[13px] font-medium text-ink">
+            {/* Pressing Trigger Spotlight (Gold Floor + Rain Cloud Prop) */}
+            <div className="space-y-3 rounded-2xl border border-line bg-paper-sheet p-5 shadow-sheet">
+              {leadTrigger && (
+                <PlayerCutoutCard
+                  playerName={leadTrigger.player_name}
+                  squad={leadTrigger.trigger_type}
+                  role={leadTrigger.sub_position}
+                  metricBadge={leadTrigger.detail}
+                  floorTone="gold"
+                  tilt="right"
+                  prop="rain"
+                  compact
+                />
+              )}
+              <h3 className="pt-1 text-[13px] font-medium text-ink">
                 Pressing & mismatch triggers
               </h3>
-              <div className="mt-3 space-y-2.5">
+              <div className="space-y-2">
                 {snapshot.statistical_vulnerabilities.length === 0 ? (
                   <p className="text-xs leading-5 text-ink-muted">
                     No low-completion or discipline outliers among 600+ minute starters
                   </p>
                 ) : (
-                  snapshot.statistical_vulnerabilities.slice(0, 3).map((v, idx) => (
+                  snapshot.statistical_vulnerabilities.slice(0, 3).map((v, i) => (
                     <div
-                      key={idx}
-                      className="border-t border-line pt-2.5 first:border-t-0 first:pt-0"
+                      key={i}
+                      className="border-t border-line pt-2 text-xs"
                     >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[13px] font-medium text-ink">
-                          {v.player_name}
-                        </span>
-                        <span className="font-mono text-xs text-ember">
+                      <div className="flex justify-between font-medium text-ink">
+                        <span>{v.player_name}</span>
+                        <span className="font-mono text-[11px] text-coral-dark">
                           {v.trigger_type}
                         </span>
                       </div>
-                      <div className="mt-0.5 text-xs text-ink-muted">
-                        {v.detail}
-                      </div>
+                      <div className="text-ink-muted">{v.detail}</div>
                     </div>
                   ))
                 )}
@@ -439,107 +483,45 @@ export function MatchdayWorkspace() {
 
       {briefing && (
         <div className="space-y-6">
-          <div className="rounded-xl border border-line bg-card p-6 shadow-card">
-            <h2 className="text-xl font-medium text-ink">
-              Matchday game plan vs {briefing.opponent_squad}
-            </h2>
-            <p className="mt-2 text-[14px] leading-6 text-ink-secondary">
-              {briefing.opponent_style_summary}
-            </p>
-            <div className="mt-4 rounded-lg border border-ember/30 bg-ember-subtle p-4 text-[14px] leading-6 text-ink">
-              {briefing.recommended_approach}
-            </div>
+          <div className="rounded-2xl border-2 border-gold bg-paper-sheet p-6 shadow-sheet">
+            <AnalystReactionStrip
+              label="ANALYST"
+              verdictTitle={`Matchday game plan vs ${briefing.opponent_squad}`}
+              notes={[briefing.opponent_style_summary, briefing.recommended_approach]}
+            />
 
             <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div className="rounded-lg border border-line bg-canvas p-4">
+              <div className="rounded-xl border border-line bg-paper p-4">
                 <div className="text-xs font-medium text-ink">
                   In possession
                 </div>
-                <ul className="mt-2.5 space-y-1.5 text-[13px] leading-5 text-ink-secondary">
+                <ul className="mt-2.5 space-y-1.5 text-[13px] leading-5 text-ink-soft">
                   {briefing.in_possession_plan.map((item, i) => (
                     <li key={i}>• {item}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="rounded-lg border border-line bg-canvas p-4">
+              <div className="rounded-xl border border-line bg-paper p-4">
                 <div className="text-xs font-medium text-ink">
                   Out of possession & pressing
                 </div>
-                <ul className="mt-2.5 space-y-1.5 text-[13px] leading-5 text-ink-secondary">
+                <ul className="mt-2.5 space-y-1.5 text-[13px] leading-5 text-ink-soft">
                   {briefing.out_of_possession_pressing.map((item, i) => (
                     <li key={i}>• {item}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="rounded-lg border border-line bg-canvas p-4">
+              <div className="rounded-xl border border-line bg-paper p-4">
                 <div className="text-xs font-medium text-ink">
                   Transition guardrails
                 </div>
-                <ul className="mt-2.5 space-y-1.5 text-[13px] leading-5 text-ink-secondary">
+                <ul className="mt-2.5 space-y-1.5 text-[13px] leading-5 text-ink-soft">
                   {briefing.transition_guardrails.map((item, i) => (
                     <li key={i}>• {item}</li>
                   ))}
                 </ul>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="rounded-xl border border-line bg-card p-6 shadow-card">
-              <h3 className="text-base font-medium text-ink">
-                Key threat containment
-              </h3>
-              <div className="mt-4 space-y-3">
-                {briefing.key_threats.map((kt) => (
-                  <div
-                    key={kt.player_name}
-                    className="rounded-lg border border-line bg-canvas p-4"
-                  >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="text-[14px] font-medium text-ink">
-                        {kt.player_name}{" "}
-                        <span className="text-xs font-normal text-ink-muted">
-                          · {kt.sub_position || "Starter"}
-                        </span>
-                      </span>
-                      <span className="font-mono text-xs text-ember">
-                        {kt.threat_category}
-                      </span>
-                    </div>
-                    <div className="mt-1 font-mono text-xs text-ink-muted">
-                      {kt.evidence_metrics} · {kt.availability_note}
-                    </div>
-                    <p className="mt-2 text-[13px] leading-5 text-ink-secondary">
-                      {kt.neutralization_plan}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-line bg-card p-6 shadow-card">
-              <h3 className="text-base font-medium text-ink">
-                Targetable vulnerabilities
-              </h3>
-              <div className="mt-4 space-y-3">
-                {briefing.vulnerabilities.map((v, i) => (
-                  <div
-                    key={i}
-                    className="rounded-lg border border-line bg-canvas p-4"
-                  >
-                    <div className="text-[14px] font-medium text-ink">
-                      {v.zone_or_phase}
-                    </div>
-                    <div className="mt-1 font-mono text-xs text-ink-muted">
-                      {v.statistical_evidence}
-                    </div>
-                    <p className="mt-2 text-[13px] leading-5 text-ink-secondary">
-                      {v.exploitation_plan}
-                    </p>
-                  </div>
-                ))}
               </div>
             </div>
           </div>

@@ -7,6 +7,7 @@ import type { HealthResponse } from "@/lib/types";
 import { MatchdayWorkspace } from "@/components/MatchdayWorkspace";
 import { PlayerExplorerWorkspace } from "@/components/PlayerExplorerWorkspace";
 import { RecruitmentWorkspace } from "@/components/RecruitmentWorkspace";
+import { HalftoneFloor } from "@/components/ReelPrimitives";
 import { SystemKnowledgeWorkspace } from "@/components/SystemKnowledgeWorkspace";
 
 type ActiveTab = "recruitment" | "matchday" | "explorer" | "knowledge";
@@ -31,7 +32,7 @@ const NAV_ITEMS: {
   },
   {
     id: "explorer",
-    label: "Player explorer",
+    label: "Split-screen duel",
     index: "03",
     icon: Compass,
   },
@@ -58,17 +59,18 @@ export default function HomePage() {
   }, [activeTab]);
 
   return (
-    <div className="flex min-h-screen flex-col lg:flex-row">
-      {/* 256px quiet sidebar on 4px grid: p-4 (16px), section label mt-6 mb-2 (24/8), h-9 (36px) rows with gap-1 (4px) */}
-      <aside className="w-full shrink-0 border-b border-line bg-panel p-4 lg:w-64 lg:border-b-0 lg:border-r">
-        <div className="flex h-9 items-center justify-between px-2">
+    <div className="flex min-h-screen flex-col bg-paper lg:flex-row">
+      {/* 256px quiet off-white sidebar on 4px grid */}
+      <aside className="w-full shrink-0 border-b border-line bg-paper-sheet p-4 lg:w-64 lg:border-r lg:border-b-0">
+        <div className="flex h-10 items-center justify-between px-2">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded bg-ember font-mono text-xs font-medium text-[#FDFBF7]">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md border-2 border-gold bg-ink font-display text-xs text-paper">
               xG
             </span>
-            <span className="text-[17px] font-medium leading-none text-ink">
-              xgScout
-            </span>
+            <div className="flex items-baseline gap-0.5 leading-none">
+              <span className="font-sans text-lg font-light text-ink">xg</span>
+              <span className="font-display text-base text-ink">SCOUT</span>
+            </div>
           </div>
           <span className="font-mono text-xs text-ink-muted tabular-nums">
             v0.5
@@ -85,10 +87,10 @@ export default function HomePage() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[14px] transition-colors duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember ${
+                className={`flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[14px] transition-colors duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold ${
                   isActive
-                    ? "border border-line bg-card font-medium text-ink shadow-card"
-                    : "text-ink-secondary hover:bg-elevated/70 hover:text-ink"
+                    ? "border-2 border-gold bg-paper font-medium text-ink shadow-sheet"
+                    : "text-ink-soft hover:bg-paper hover:text-ink"
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -104,7 +106,7 @@ export default function HomePage() {
                 </span>
                 <span className="flex items-center gap-1.5 font-mono text-xs text-ink-muted tabular-nums">
                   {isActive && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-ember" />
+                    <span className="h-2 w-2 rounded-full bg-teal" />
                   )}
                   <span>{item.index}</span>
                 </span>
@@ -114,12 +116,16 @@ export default function HomePage() {
         </nav>
 
         <div className="mt-6 mb-2 px-2 text-xs text-ink-muted">Data layer</div>
-        <div className="rounded-xl border border-line bg-card p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs">
+        <div className="relative overflow-hidden rounded-xl border border-line bg-paper p-4">
+          <HalftoneFloor
+            tone={apiOffline ? "coral" : "teal"}
+            heightClass="h-8"
+          />
+          <div className="relative z-10 flex items-center justify-between text-xs">
             <span className="flex items-center gap-2 font-medium text-ink">
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  apiOffline ? "bg-[#dc2626]" : "bg-[#16a34a]"
+                className={`h-2 w-2 rounded-full ${
+                  apiOffline ? "bg-coral" : "bg-teal"
                 }`}
               />
               FastAPI engine
@@ -128,36 +134,36 @@ export default function HomePage() {
           </div>
 
           {apiOffline ? (
-            <p className="mt-2.5 text-xs leading-5 text-ink-secondary">
+            <p className="relative z-10 mt-2.5 text-xs leading-5 text-ink-soft">
               Start backend with{" "}
               <code className="font-mono text-ink">
                 uvicorn app.main:app --reload
               </code>
             </p>
           ) : (
-            <div className="mt-3 space-y-1.5 text-xs text-ink-secondary">
+            <div className="relative z-10 mt-3 space-y-1.5 text-xs text-ink-soft">
               <div className="flex justify-between">
                 <span>Top-5 players</span>
-                <span className="font-mono text-ink tabular-nums">
+                <span className="font-mono font-medium text-ink tabular-nums">
                   {health?.sqlite_players_count.toLocaleString() ?? "2,707"}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Playbook chunks</span>
-                <span className="font-mono text-ink tabular-nums">
+                <span className="font-mono font-medium text-ink tabular-nums">
                   {health?.chroma_playbook_chunks ?? 24}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Gemini key</span>
                 <span
-                  className={`font-mono ${
+                  className={`font-mono font-medium ${
                     health?.gemini_api_key_configured
-                      ? "text-ink"
-                      : "text-ember"
+                      ? "text-teal-dark"
+                      : "text-coral-dark"
                   }`}
                 >
-                  {health?.gemini_api_key_configured ? "Configured" : "Missing"}
+                  {health?.gemini_api_key_configured ? "Ready" : "Set .env"}
                 </span>
               </div>
             </div>
@@ -165,8 +171,8 @@ export default function HomePage() {
         </div>
       </aside>
 
-      {/* Fluid content area capped at 1440px with 24-32px page padding */}
-      <main className="flex-1 bg-canvas p-6 lg:p-8">
+      {/* 60% Off-white paper main canvas */}
+      <main className="flex-1 bg-paper p-6 lg:p-8">
         <div key={activeTab} className="mx-auto max-w-[1440px] animate-enter">
           {activeTab === "recruitment" && <RecruitmentWorkspace />}
           {activeTab === "matchday" && <MatchdayWorkspace />}
