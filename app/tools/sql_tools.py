@@ -220,3 +220,108 @@ def list_leagues_and_positions(db_path: Path | None = None) -> dict[str, Any]:
     }
 
 
+def search_players(
+    position: str | None = None,
+    sub_position: str | None = None,
+    max_age: int | None = None,
+    min_age: int | None = None,
+    min_minutes: int = 900,
+    max_market_value_eur_m: float | None = None,
+    league: str | None = None,
+    preferred_foot: str | None = None,
+    min_prog_passes_p90: float | None = None,
+    min_prog_carries_p90: float | None = None,
+    min_pass_cmp_pct: float | None = None,
+    min_tkl_int_p90: float | None = None,
+    min_aerial_won_pct: float | None = None,
+    min_npxg_p90: float | None = None,
+    min_xag_p90: float | None = None,
+    sort_by: str = "prog_passes_p90",
+    sort_ascending: bool = False,
+    limit: int = 10,
+    db_path: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Filter and rank Top-5-League players deterministically from SQLite."""
+    sort_col = _resolve_sort_column(sort_by)
+    safe_limit = max(1, min(int(limit), 25))
+
+    clauses: list[str] = ["minutes >= ?"]
+    params: list[Any] = [int(min_minutes)]
+
+    if position:
+        pos_clean = position.strip().upper()
+        if pos_clean in {"GK", "DF", "MF", "FW"}:
+            clauses.append("pos_group LIKE ?")
+            params.append(f"%{pos_clean}%")
+        elif not sub_position:
+            # Agent passed a sub-position name inside `position` (e.g., position='CB')
+            sub_position = position
+
+    if sub_position:
+        canonical_subs = _resolve_sub_positions(sub_position)
+        if canonical_subs:
+            placeholders = ", ".join("?" for _ in canonical_subs)
+            clauses.append(f"sub_position IN ({placeholders})")
+            params.extend(canonical_subs)
+
+    if max_age is not None:
+        clauses.append("age <= ?")
+        params.append(int(max_age))
+
+    if min_age is not None:
+        clauses.append("age >= ?")
+        params.append(int(min_age))
+
+    if max_market_value_eur_m is not None:
+        clauses.append("market_value_eur_m IS NOT NULL AND market_value_eur_m <= ?")
+        params.append(float(max_market_value_eur_m))
+
+    if league:
+        leagues_list = [lg.strip() for lg in league.split(",") if lg.strip()]
+        if leagues_list:
+            placeholders = ", ".join("?" for _ in leagues_list)
+            clauses.append(f"league IN ({placeholders})")
+            params.extend(leagues_list)
+
+    if preferred_foot:
+        foot_clean = preferred_foot.strip().lower()
+        if foot_clean in {"left", "right"}:
+            clauses.append("foot IN (?, 'both')")
+            params.append(foot_clean)
+        elif foot_clean == "both":
+            clauses.append("foot = 'both'")
+
+    threshold_filters: list[tuple[str, float | None]] = [
+        ("prog_passes_p90", min_prog_passes_p90),
+        ("prog_carries_p90", min_prog_carries_p90),
+        ("pass_cmp_pct", min_pass_cmp_pct),
+        ("tkl_int_p90", min_tkl_int_p90),
+        ("aerial_won_pct", min_aerial_won_pct),
+        ("npxg_p90", min_npxg_p90),
+        ("xag_p90", min_xag_p90),
+    ]
+    for col_name, min_val in threshold_filters:
+        if min_val is not None:
+            clauses.append(f"{col_name} IS NOT NULL AND {col_name} >= ?")
+            params.append(float(min_val))
+
+    # Ensure rows with NULL in the primary sort metric sort last
+    clauses.append(f"{sort_col} IS NOT NULL")
+
+    direction = "ASC" if sort_ascending else "DESC"
+    where_sql = " AND ".join(clauses)
+    query = f"""
+        SELECT *
+        FROM players
+        WHERE {where_sql}
+        ORDER BY {sort_col} {direction}, minutes DESC
+        LIMIT ?
+    """
+    params.append(safe_limit)
+
+    with _get_connection(db_path) as conn:
+        rows = conn.execute(query, params).fetchall()
+
+    return [_row_to_profile_dict(r) for r in rows]
+
+
