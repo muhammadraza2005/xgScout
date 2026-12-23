@@ -16,6 +16,7 @@ from app.schemas.scouting import (
     ScoutingReport,
     TacticalEvaluation,
 )
+from app.schemas.tactical import MatchdayTacticalBriefing
 
 
 # ---------------------------------------------------------------------------
@@ -148,9 +149,48 @@ SSEEventType = Literal[
     "session_started",
     "node_completed",
     "report_ready",
+    "briefing_ready",
     "error",
     "done",
 ]
+
+
+class MatchdayBriefRequest(BaseModel):
+    """Request payload for V2 Matchday Opposition Tactical Briefing."""
+
+    opponent_squad: str = Field(
+        ...,
+        min_length=2,
+        max_length=80,
+        description="Opposition club name from Top-5 European Leagues (e.g., 'Arsenal', 'PSG', 'Barcelona').",
+    )
+    our_squad: str | None = Field(
+        default=None,
+        description="Optional user club name from Top-5 leagues for comparative matchup context.",
+    )
+    our_formation: str = Field(
+        default="4-3-3",
+        max_length=30,
+        description="Target tactical shape (e.g., '4-3-3', '4-2-3-1', '3-4-2-1').",
+    )
+    tactical_focus: str | None = Field(
+        default=None,
+        max_length=400,
+        description="Optional coaching focus (e.g., 'High press their build-up and target left channel').",
+    )
+    fetch_live_feeds: bool = Field(
+        default=True,
+        description="Check live FPL availability and Google News injury/team-news headlines.",
+    )
+
+
+class MatchdayBriefingResponse(BaseModel):
+    """Synchronous JSON response for `POST /api/v1/tactical/briefing/run`."""
+
+    thread_id: str
+    status: Literal["completed"] = "completed"
+    activity_log: list[str] = Field(default_factory=list)
+    briefing: MatchdayTacticalBriefing
 
 
 class SSEEventPayload(BaseModel):

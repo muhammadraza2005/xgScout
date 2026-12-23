@@ -4,6 +4,8 @@ from app.schemas.api import (
     GraphMermaidResponse,
     HealthResponse,
     KnowledgeIndexRequest,
+    MatchdayBriefingResponse,
+    MatchdayBriefRequest,
     PlayerCompareRequest,
     ScoutingRunRequest,
     ScoutingRunResponse,
@@ -11,6 +13,12 @@ from app.schemas.api import (
     SessionSummary,
     SSEEventPayload,
     SSEEventType,
+)
+from app.schemas.tactical import (
+    KeyThreatNeutralization,
+    MatchdayStrategySynthesis,
+    MatchdayTacticalBriefing,
+    OpponentVulnerability,
 )
 from app.schemas.scouting import (
     DirectorReview,
@@ -33,8 +41,14 @@ __all__ = [
     "HealthResponse",
     "KnowledgeChunk",
     "KnowledgeIndexRequest",
+    "KeyThreatNeutralization",
     "MarketRiskAssessment",
+    "MatchdayBriefRequest",
+    "MatchdayBriefingResponse",
+    "MatchdayStrategySynthesis",
+    "MatchdayTacticalBriefing",
     "NewsArticle",
+    "OpponentVulnerability",
     "PlayerCandidate",
     "PlayerCompareRequest",
     "PlayerProfile",
