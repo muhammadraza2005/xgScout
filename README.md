@@ -15,10 +15,10 @@ xgScout uses **Polyglot Persistence** and **Hybrid Agentic Retrieval** so every 
 - [x] **Module 1:** Project setup, ETL pipeline (`scripts/build_db.py`), local SQLite scouting DB, starter tactical playbooks, and live source verification (`scripts/verify_setup.py`).
 - [x] **Module 2:** Typed Pydantic schemas (`app/schemas/`), SQL/RAG/Live tools (`app/tools/`), ChromaDB vector indexing, and MCP Server (`app/tools/mcp_server.py`).
 - [x] **Module 3:** Multi-agent LangGraph Recruitment Committee (`app/agents/` — Brief Parser, ReAct Data Scout, parallel Tactical Fit Analyst & Market/Risk Scout, Sporting Director reflection loop, and Report Synthesizer).
-- [ ] **Module 4:** FastAPI backend with SSE live streaming and SQLite checkpoint persistence.
+- [x] **Module 4:** FastAPI backend (`app/main.py`, `app/api/`, `app/persistence/`) with non-blocking SSE live streaming (`POST /api/v1/scouting/stream`) and WAL-mode SQLite checkpoint persistence (`data/checkpoints.db`).
 - [ ] **Module 5:** Matchday Tactical Briefing workflow + Next.js/React frontend.
 
-## Quickstart (Modules 1–3)
+## Quickstart (Modules 1–4)
 
 ```bash
 # 1. Create and activate virtual environment
@@ -35,15 +35,16 @@ copy .env.example .env
 # 4. Build the local SQLite scouting database (auto-downloads open datasets)
 python scripts/build_db.py
 
-# 5. Run verification suites for Modules 1, 2, and 3
+# 5. Run verification suites for Modules 1, 2, 3, and 4
 python scripts/verify_setup.py
 python scripts/verify_module2.py
 python scripts/verify_module3.py
+python scripts/verify_module4.py
 
-# 6. Run a live multi-agent Gemini scouting session (or inspect the LangGraph Mermaid topology)
+# 6. Start the FastAPI backend server (Swagger UI at http://127.0.0.1:8000/docs)
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+
+# 7. (Optional) Run CLI scouting runner or standalone MCP server
 python scripts/run_scouting.py "Find an U23 left-footed ball-playing CB for a high-line 4-3-3 under €25M"
-python scripts/run_scouting.py --mermaid
-
-# 7. (Optional) Launch the standalone MCP server over stdio
 python -m app.tools.mcp_server
 ```
