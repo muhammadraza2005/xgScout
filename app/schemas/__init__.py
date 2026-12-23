@@ -1,5 +1,17 @@
-"""Pydantic schema exports for xgScout."""
+"""Pydantic schema exports for xgScout (domain models + FastAPI/SSE contracts)."""
 
+from app.schemas.api import (
+    GraphMermaidResponse,
+    HealthResponse,
+    KnowledgeIndexRequest,
+    PlayerCompareRequest,
+    ScoutingRunRequest,
+    ScoutingRunResponse,
+    SessionDetailResponse,
+    SessionSummary,
+    SSEEventPayload,
+    SSEEventType,
+)
 from app.schemas.scouting import (
     DirectorReview,
     FPLAvailability,
@@ -17,13 +29,23 @@ from app.schemas.scouting import (
 __all__ = [
     "DirectorReview",
     "FPLAvailability",
+    "GraphMermaidResponse",
+    "HealthResponse",
     "KnowledgeChunk",
+    "KnowledgeIndexRequest",
     "MarketRiskAssessment",
     "NewsArticle",
     "PlayerCandidate",
+    "PlayerCompareRequest",
     "PlayerProfile",
     "RecommendedTarget",
+    "SSEEventPayload",
+    "SSEEventType",
     "ScoutingBrief",
     "ScoutingReport",
+    "ScoutingRunRequest",
+    "ScoutingRunResponse",
+    "SessionDetailResponse",
+    "SessionSummary",
     "TacticalEvaluation",
 ]
