@@ -55,7 +55,6 @@ export function PlayerExplorerWorkspace() {
       });
       setPlayers(res.players);
 
-      // Seed the split-screen duel with the top 2 results on first load
       if (!seededInitialDuel.current && res.players.length >= 2) {
         seededInitialDuel.current = true;
         setSelectedNames([
@@ -131,7 +130,7 @@ export function PlayerExplorerWorkspace() {
             <button
               type="button"
               onClick={() => setSelectedNames([])}
-              className="h-9 rounded-lg border border-ink bg-paper px-3 text-xs font-medium text-ink transition-colors duration-150 ease-out hover:bg-gold-soft"
+              className="h-8 whitespace-nowrap rounded-lg border border-ink bg-paper px-3 text-xs font-medium text-ink transition-colors duration-150 ease-out hover:bg-gold-soft"
             >
               Clear ({selectedNames.length}/4)
             </button>
@@ -139,7 +138,6 @@ export function PlayerExplorerWorkspace() {
         }
       />
 
-      {/* Split-Screen Duel Stage */}
       {comparison && duelSeries.length >= 2 && (
         <SplitScreenDuel
           players={duelSeries}
@@ -183,15 +181,15 @@ export function PlayerExplorerWorkspace() {
         />
       )}
 
-      {/* Uniform h-9 (36px) filter controls */}
+      {/* Responsive filter grid: spacious 3-4 cols on 1024px laptops, 7 cols at 2xl */}
       <div className="rounded-2xl border border-line bg-paper-sheet p-5 shadow-sheet">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4 2xl:grid-cols-7">
           <div>
             <label className="block text-xs text-ink-soft">League</label>
             <select
               value={league}
               onChange={(e) => setLeague(e.target.value)}
-              className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-paper px-2.5 text-xs text-ink focus:border-teal focus:outline-none"
+              className="mt-1.5 block h-9 w-full rounded-lg border border-line-strong bg-paper px-2.5 py-0 text-xs leading-9 text-ink focus:border-teal focus:outline-none"
             >
               <option value="">All 5 leagues</option>
               {(
@@ -215,7 +213,7 @@ export function PlayerExplorerWorkspace() {
             <select
               value={subPosition}
               onChange={(e) => setSubPosition(e.target.value)}
-              className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-paper px-2.5 text-xs text-ink focus:border-teal focus:outline-none"
+              className="mt-1.5 block h-9 w-full rounded-lg border border-line-strong bg-paper px-2.5 py-0 text-xs leading-9 text-ink focus:border-teal focus:outline-none"
             >
               <option value="">Any role</option>
               {(
@@ -245,7 +243,7 @@ export function PlayerExplorerWorkspace() {
               value={maxAge}
               onChange={(e) => setMaxAge(e.target.value)}
               placeholder="23"
-              className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-paper px-2.5 font-mono text-xs text-ink tabular-nums focus:border-teal focus:outline-none"
+              className="mt-1.5 block h-9 w-full rounded-lg border border-line-strong bg-paper px-2.5 font-mono text-xs text-ink tabular-nums focus:border-teal focus:outline-none"
             />
           </div>
 
@@ -256,7 +254,7 @@ export function PlayerExplorerWorkspace() {
               value={maxValue}
               onChange={(e) => setMaxValue(e.target.value)}
               placeholder="30"
-              className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-paper px-2.5 font-mono text-xs text-ink tabular-nums focus:border-teal focus:outline-none"
+              className="mt-1.5 block h-9 w-full rounded-lg border border-line-strong bg-paper px-2.5 font-mono text-xs text-ink tabular-nums focus:border-teal focus:outline-none"
             />
           </div>
 
@@ -265,7 +263,7 @@ export function PlayerExplorerWorkspace() {
             <select
               value={preferredFoot}
               onChange={(e) => setPreferredFoot(e.target.value)}
-              className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-paper px-2.5 text-xs text-ink focus:border-teal focus:outline-none"
+              className="mt-1.5 block h-9 w-full rounded-lg border border-line-strong bg-paper px-2.5 py-0 text-xs leading-9 text-ink focus:border-teal focus:outline-none"
             >
               <option value="">Any foot</option>
               <option value="left">Left</option>
@@ -280,7 +278,7 @@ export function PlayerExplorerWorkspace() {
               type="number"
               value={minMinutes}
               onChange={(e) => setMinMinutes(e.target.value)}
-              className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-paper px-2.5 font-mono text-xs text-ink tabular-nums focus:border-teal focus:outline-none"
+              className="mt-1.5 block h-9 w-full rounded-lg border border-line-strong bg-paper px-2.5 font-mono text-xs text-ink tabular-nums focus:border-teal focus:outline-none"
             />
           </div>
 
@@ -289,7 +287,7 @@ export function PlayerExplorerWorkspace() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-paper px-2.5 font-mono text-xs text-ink focus:border-teal focus:outline-none"
+              className="mt-1.5 block h-9 w-full rounded-lg border border-line-strong bg-paper px-2.5 py-0 font-mono text-xs leading-9 text-ink focus:border-teal focus:outline-none"
             >
               {[
                 "prog_passes_p90",
@@ -311,9 +309,9 @@ export function PlayerExplorerWorkspace() {
         </div>
       </div>
 
-      {/* Results Table */}
-      <div className="overflow-hidden rounded-2xl border border-line bg-paper-sheet shadow-sheet">
-        <div className="flex items-center justify-between border-b border-line px-5 py-3">
+      {/* Contained horizontally-scrollable table with whitespace-nowrap cells so names never wrap onto 5 lines */}
+      <div className="w-full overflow-hidden rounded-2xl border border-line bg-paper-sheet shadow-sheet">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3">
           <span className="text-xs font-medium text-ink">
             {loading ? "Querying SQLite…" : `${players.length} matching players`}
           </span>
@@ -322,10 +320,10 @@ export function PlayerExplorerWorkspace() {
           </span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+        <div className="w-full overflow-x-auto">
+          <table className="min-w-[820px] w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-line bg-paper-well/60 text-ink-soft">
+              <tr className="border-b border-line bg-paper-well/60 whitespace-nowrap text-ink-soft">
                 <th className="w-10 px-4 py-2.5 font-medium">Duel</th>
                 <th className="px-4 py-2.5 font-medium">Player</th>
                 <th className="px-4 py-2.5 font-medium">Club</th>
@@ -353,7 +351,7 @@ export function PlayerExplorerWorkspace() {
                         toggleSelect(p.player_name);
                       }
                     }}
-                    className={`cursor-pointer transition-colors duration-150 ease-out focus-visible:bg-gold-soft focus-visible:outline-none ${
+                    className={`cursor-pointer whitespace-nowrap transition-colors duration-150 ease-out focus-visible:bg-gold-soft focus-visible:outline-none ${
                       isSelected ? "bg-gold-soft" : "hover:bg-paper"
                     }`}
                   >

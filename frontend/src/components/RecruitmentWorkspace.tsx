@@ -38,17 +38,18 @@ const ARCHETYPE_PRESETS = [
   {
     playerName: "Lucas Beraldo",
     squad: "Paris S-G · €22.0M",
-    role: "High-Line LCB",
+    role: "LCB · High-Line",
     metric: "5.87 PrgP/90",
     floor: "teal" as const,
     tilt: "left" as const,
     prop: "trophy" as const,
-    brief: "Find 3 U23 left-footed ball-playing CBs for a high-line 4-3-3 under €25M",
+    brief:
+      "Find 3 U23 left-footed ball-playing CBs for a high-line 4-3-3 under €25M",
   },
   {
     playerName: "Carlos Baleba",
     squad: "Brighton · U24 Pivot",
-    role: "Press-Resistant #6",
+    role: "DM · Pivot #6",
     metric: "Tkl+Int & Carries",
     floor: "gold" as const,
     tilt: "none" as const,
@@ -58,8 +59,8 @@ const ARCHETYPE_PRESETS = [
   },
   {
     playerName: "Bryan Mbeumo",
-    squad: "Inside Forward",
-    role: "Half-Space RW",
+    squad: "Half-Space Attacker",
+    role: "RW · Inside Fwd",
     metric: "npxG + Carries",
     floor: "coral" as const,
     tilt: "right" as const,
@@ -234,7 +235,7 @@ export function RecruitmentWorkspace() {
         keyword="TARGETS"
         subtitle="Ground every shortlist in Top-5-League SQLite metrics, ChromaDB tactical playbooks, Transfermarkt contracts, and live injury feeds"
         rightMeta={
-          <span className="font-mono text-xs text-ink-muted">
+          <span className="whitespace-nowrap font-mono text-xs text-ink-muted">
             6 specialist nodes · Max 2 revisions
           </span>
         }
@@ -242,72 +243,47 @@ export function RecruitmentWorkspace() {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="space-y-6 xl:col-span-9">
-          {/* Brief Composer + Clickable Tilted Gold-Framed Role Archetype Cut-Outs */}
+          {/* Full-width Brief Composer + Spacious 3-Column Role Archetype Cut-Out Row Below */}
           <div className="rounded-2xl border border-line bg-paper-sheet p-6 shadow-sheet">
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-7">
-                <label
-                  htmlFor="recruitment-brief"
-                  className="block text-[13px] font-medium text-ink"
-                >
-                  Scouting brief
-                </label>
-                <textarea
-                  id="recruitment-brief"
-                  rows={4}
-                  value={briefInput}
-                  onChange={(e) => setBriefInput(e.target.value)}
-                  placeholder="Role, tactical system, age limit, preferred foot, and maximum fee in EUR millions"
-                  className="mt-2 w-full rounded-xl border border-line-strong bg-paper p-3.5 text-[14px] leading-5 text-ink placeholder-ink-muted focus:border-teal focus:outline-none"
-                />
+            <div>
+              <label
+                htmlFor="recruitment-brief"
+                className="block text-[13px] font-medium text-ink"
+              >
+                Scouting brief
+              </label>
+              <textarea
+                id="recruitment-brief"
+                rows={3}
+                value={briefInput}
+                onChange={(e) => setBriefInput(e.target.value)}
+                placeholder="Role, tactical system, age limit, preferred foot, and maximum fee in EUR millions"
+                className="mt-2 w-full rounded-xl border border-line-strong bg-paper p-3.5 text-[14px] leading-5 text-ink placeholder-ink-muted focus:border-teal focus:outline-none"
+              />
 
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  {!isStreaming ? (
-                    <button
-                      type="button"
-                      onClick={handleStartStream}
-                      className="inline-flex h-10 items-center gap-2 rounded-lg border-2 border-ink bg-teal px-4 text-[14px] font-medium text-ink transition-[background-color,transform] duration-150 ease-out hover:bg-gold active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
-                    >
-                      <Play className="h-4 w-4 text-ink" strokeWidth={1.75} />
-                      Convene committee
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleStopStream}
-                      className="inline-flex h-10 items-center gap-2 rounded-lg border border-ink bg-coral-soft px-4 text-[14px] font-medium text-ink transition-[background-color,transform] duration-150 ease-out active:scale-[0.98]"
-                    >
-                      <Square className="h-4 w-4 text-ink" strokeWidth={1.75} />
-                      Stop stream
-                    </button>
-                  )}
-                  <span className="text-xs text-ink-muted">
-                    Click a gold card to load role brief
-                  </span>
-                </div>
-              </div>
-
-              {/* 3 Tilted Gold-Framed Cut-Out Archetype Cards */}
-              <div className="grid grid-cols-3 gap-3 lg:col-span-5">
-                {ARCHETYPE_PRESETS.map((arch) => (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                {!isStreaming ? (
                   <button
-                    key={arch.role}
                     type="button"
-                    onClick={() => setBriefInput(arch.brief)}
-                    className="text-left transition-transform duration-150 ease-out active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
+                    onClick={handleStartStream}
+                    className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border-2 border-ink bg-teal px-4 text-[14px] font-medium text-ink transition-[background-color,transform] duration-150 ease-out hover:bg-gold active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
                   >
-                    <PlayerCutoutCard
-                      playerName={arch.playerName}
-                      squad={arch.squad}
-                      role={arch.role}
-                      metricBadge={arch.metric}
-                      floorTone={arch.floor}
-                      tilt={arch.tilt}
-                      prop={arch.prop}
-                      compact
-                    />
+                    <Play className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} />
+                    <span>Convene committee</span>
                   </button>
-                ))}
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleStopStream}
+                    className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-ink bg-coral-soft px-4 text-[14px] font-medium text-ink transition-[background-color,transform] duration-150 ease-out active:scale-[0.98]"
+                  >
+                    <Square className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} />
+                    <span>Stop stream</span>
+                  </button>
+                )}
+                <span className="text-xs text-ink-muted">
+                  Click any gold role card below to load a preset brief
+                </span>
               </div>
             </div>
 
@@ -320,6 +296,39 @@ export function RecruitmentWorkspace() {
                 <span>{errorBanner}</span>
               </div>
             )}
+
+            {/* Spacious 3-column gold-framed cut-out row with equal card heights and generous gap */}
+            <div className="mt-6 border-t border-line pt-5">
+              <div className="mb-3 font-mono text-xs text-ink-muted">
+                Preset role archetypes
+              </div>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+                {ARCHETYPE_PRESETS.map((arch) => {
+                  const isSelected = briefInput.trim() === arch.brief;
+                  return (
+                    <button
+                      key={arch.role}
+                      type="button"
+                      onClick={() => setBriefInput(arch.brief)}
+                      className={`block h-full rounded-xl text-left transition-transform duration-150 ease-out active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink ${
+                        isSelected ? "ring-2 ring-ink ring-offset-2 ring-offset-paper-sheet" : ""
+                      }`}
+                    >
+                      <PlayerCutoutCard
+                        playerName={arch.playerName}
+                        squad={arch.squad}
+                        role={arch.role}
+                        metricBadge={arch.metric}
+                        floorTone={arch.floor}
+                        tilt={arch.tilt}
+                        prop={arch.prop}
+                        compact
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           <AgentStreamPanel
@@ -332,7 +341,6 @@ export function RecruitmentWorkspace() {
             threadId={activeThreadId}
           />
 
-          {/* B&W Vertical-Line Sporting Director Reaction Strip */}
           {!report && (
             <AnalystReactionStrip
               label="DIRECTOR"
@@ -346,8 +354,8 @@ export function RecruitmentWorkspace() {
 
           {report && (
             <div className="space-y-6">
-              <div className="relative overflow-hidden rounded-2xl border-2 border-gold bg-paper-sheet p-6 shadow-sheet">
-                <HalftoneFloor tone="gold" heightClass="h-10" />
+              <div className="relative overflow-hidden rounded-2xl border-2 border-gold bg-paper-sheet px-6 pt-6 pb-8 shadow-sheet">
+                <HalftoneFloor tone="gold" heightClass="h-6" />
                 <div className="relative z-10 flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-4">
                   <div className="flex flex-wrap items-baseline gap-2">
                     <span className="font-sans text-xl font-light text-ink">
@@ -395,7 +403,6 @@ export function RecruitmentWorkspace() {
                 />
               )}
 
-              {/* Ranked Candidate Dossier Cards with Gold-Outlined Cut-Outs */}
               <div className="space-y-5">
                 {report.recommendations.map((rec: RecommendedTarget, idx) => {
                   const isTop = rec.rank === 1;
@@ -406,7 +413,7 @@ export function RecruitmentWorkspace() {
                       className="rounded-2xl border-2 border-gold bg-paper-sheet p-6 shadow-sheet"
                     >
                       <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
-                        <div className="md:col-span-3">
+                        <div className="md:col-span-4 lg:col-span-3">
                           <PlayerCutoutCard
                             playerName={rec.player_name}
                             squad={rec.squad}
@@ -426,10 +433,10 @@ export function RecruitmentWorkspace() {
                           />
                         </div>
 
-                        <div className="md:col-span-9">
+                        <div className="md:col-span-8 lg:col-span-9">
                           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
                             <div>
-                              <div className="flex items-center gap-2.5">
+                              <div className="flex flex-wrap items-center gap-2.5">
                                 <span className="rounded border border-ink bg-gold px-2 py-0.5 font-display text-xs text-ink tabular-nums">
                                   #{rec.rank}
                                 </span>
@@ -463,7 +470,7 @@ export function RecruitmentWorkspace() {
                             </div>
 
                             <div className="flex items-center gap-4">
-                              <span className="rounded border border-line-strong bg-paper px-2.5 py-1 font-mono text-xs text-ink">
+                              <span className="whitespace-nowrap rounded border border-line-strong bg-paper px-2.5 py-1 font-mono text-xs text-ink">
                                 {rec.recommendation_tier}
                               </span>
                               <div className="text-right tabular-nums">
@@ -483,11 +490,11 @@ export function RecruitmentWorkspace() {
 
                           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div className="rounded-xl border border-line bg-paper p-4">
-                              <div className="flex items-center justify-between text-xs">
+                              <div className="flex items-center justify-between gap-2 text-xs">
                                 <span className="font-medium text-ink">
                                   Tactical fit (Playbook RAG)
                                 </span>
-                                <span className="font-mono font-medium text-teal-dark tabular-nums">
+                                <span className="shrink-0 font-mono font-medium text-teal-dark tabular-nums">
                                   {rec.tactical_evaluation.tactical_fit_score.toFixed(
                                     1
                                   )}{" "}
@@ -500,11 +507,11 @@ export function RecruitmentWorkspace() {
                             </div>
 
                             <div className="rounded-xl border border-line bg-paper p-4">
-                              <div className="flex items-center justify-between text-xs">
+                              <div className="flex items-center justify-between gap-2 text-xs">
                                 <span className="font-medium text-ink">
                                   Market, contract & risk
                                 </span>
-                                <span className="font-mono text-ink-soft tabular-nums">
+                                <span className="shrink-0 font-mono text-ink-soft tabular-nums">
                                   {rec.market_risk.value_for_money_score.toFixed(
                                     1
                                   )}{" "}
@@ -557,14 +564,14 @@ export function RecruitmentWorkspace() {
                         <button
                           type="button"
                           onClick={() => handleSelectSession(s.thread_id)}
-                          className="flex-1 text-left"
+                          className="min-w-0 flex-1 text-left"
                         >
                           <div className="flex items-center gap-2 text-xs font-medium text-ink">
                             <FileText
                               className="h-4 w-4 shrink-0 text-ink-muted"
                               strokeWidth={1.5}
                             />
-                            <span className="line-clamp-1">
+                            <span className="truncate">
                               {s.target_role || s.raw_request}
                             </span>
                           </div>
@@ -577,17 +584,17 @@ export function RecruitmentWorkspace() {
                           type="button"
                           aria-label="Delete session"
                           onClick={() => handleDeleteSession(s.thread_id)}
-                          className="rounded p-1 text-ink-muted transition-colors hover:text-coral-dark"
+                          className="shrink-0 rounded p-1 text-ink-muted transition-colors hover:text-coral-dark"
                         >
                           <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                         </button>
                       </div>
 
-                      <div className="mt-2 flex items-center justify-between font-mono text-xs text-ink-muted tabular-nums">
-                        <span className="text-ink">
+                      <div className="mt-2 flex items-center justify-between gap-2 font-mono text-xs text-ink-muted tabular-nums">
+                        <span className="truncate text-ink">
                           {s.top_recommendation || s.status}
                         </span>
-                        <span>rev {s.revision_count}</span>
+                        <span className="shrink-0">rev {s.revision_count}</span>
                       </div>
                     </div>
                   );
