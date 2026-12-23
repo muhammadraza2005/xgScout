@@ -274,7 +274,11 @@ export function PlayerCutoutCard({
 
       {/* Outlined Caption Over Cut-Out & Halftone Floor */}
       <div className="relative z-10 -mt-2 text-center">
-        <div className="caption-outlined truncate font-display text-sm tracking-normal">
+        <div
+          className={`caption-outlined truncate font-display tracking-normal ${
+            compact ? "text-xs" : "text-sm"
+          }`}
+        >
           {surname}
         </div>
         <div className="caption-outlined text-xs font-medium">{squad}</div>

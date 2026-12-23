@@ -116,10 +116,10 @@ export default function HomePage() {
         </nav>
 
         <div className="mt-6 mb-2 px-2 text-xs text-ink-muted">Data layer</div>
-        <div className="relative overflow-hidden rounded-xl border border-line bg-paper p-4">
+        <div className="relative overflow-hidden rounded-xl border border-line bg-paper px-4 pt-4 pb-6">
           <HalftoneFloor
             tone={apiOffline ? "coral" : "teal"}
-            heightClass="h-8"
+            heightClass="h-4"
           />
           <div className="relative z-10 flex items-center justify-between text-xs">
             <span className="flex items-center gap-2 font-medium text-ink">
