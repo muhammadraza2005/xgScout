@@ -13,12 +13,12 @@ xgScout uses **Polyglot Persistence** and **Hybrid Agentic Retrieval** so every 
 ## Project Roadmap
 
 - [x] **Module 1:** Project setup, ETL pipeline (`scripts/build_db.py`), local SQLite scouting DB, starter tactical playbooks, and live source verification (`scripts/verify_setup.py`).
-- [ ] **Module 2:** Typed Pydantic schemas, SQL/RAG/Live tools, and MCP Server.
+- [x] **Module 2:** Typed Pydantic schemas (`app/schemas/`), SQL/RAG/Live tools (`app/tools/`), ChromaDB vector indexing, and MCP Server (`app/tools/mcp_server.py`).
 - [ ] **Module 3:** Multi-agent LangGraph Recruitment Committee (Data Scout, Tactical Fit Analyst, Market & Risk Scout, Sporting Director critic loop).
 - [ ] **Module 4:** FastAPI backend with SSE live streaming and SQLite checkpoint persistence.
 - [ ] **Module 5:** Matchday Tactical Briefing workflow + Next.js/React frontend.
 
-## Quickstart (Module 1)
+## Quickstart (Modules 1 & 2)
 
 ```bash
 # 1. Create and activate virtual environment
@@ -35,6 +35,10 @@ copy .env.example .env
 # 4. Build the local SQLite scouting database (auto-downloads open datasets)
 python scripts/build_db.py
 
-# 5. Verify SQLite, FPL Public API, and live news search
+# 5. Verify Module 1 data sources & Module 2 schemas, RAG, live tools, and MCP server
 python scripts/verify_setup.py
+python scripts/verify_module2.py
+
+# 6. (Optional) Launch the standalone MCP server over stdio
+python -m app.tools.mcp_server
 ```
