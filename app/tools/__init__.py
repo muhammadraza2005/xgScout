@@ -10,7 +10,9 @@ from app.tools.rag_tools import (
 from app.tools.sql_tools import (
     compare_players,
     get_player_profile,
+    get_squad_tactical_profile,
     list_leagues_and_positions,
+    list_squads,
     search_players,
 )
 
@@ -18,8 +20,10 @@ __all__ = [
     "check_fpl_availability",
     "compare_players",
     "get_player_profile",
+    "get_squad_tactical_profile",
     "index_knowledge_base",
     "list_leagues_and_positions",
+    "list_squads",
     "mcp",
     "save_scouting_report_to_memory",
     "search_player_news",

@@ -138,6 +138,55 @@ DEFAULT_COMPARISON_METRICS: list[str] = [
     "aerial_won_pct",
 ]
 
+SQUAD_ALIASES: dict[str, str] = {
+    "psg": "Paris S-G",
+    "paris sg": "Paris S-G",
+    "paris saint germain": "Paris S-G",
+    "man utd": "Manchester Utd",
+    "manchester united": "Manchester Utd",
+    "man city": "Manchester City",
+    "newcastle": "Newcastle Utd",
+    "newcastle united": "Newcastle Utd",
+    "nottingham forest": "Nott'ham Forest",
+    "forest": "Nott'ham Forest",
+    "spurs": "Tottenham",
+    "tottenham hotspur": "Tottenham",
+    "wolves": "Wolves",
+    "wolverhampton": "Wolves",
+    "brighton and hove albion": "Brighton",
+    "west ham united": "West Ham",
+    "leicester": "Leicester City",
+    "ipswich": "Ipswich Town",
+    "atletico": "Atlético Madrid",
+    "atletico madrid": "Atlético Madrid",
+    "athletic bilbao": "Athletic Club",
+    "real betis": "Betis",
+    "celta": "Celta Vigo",
+    "alaves": "Alavés",
+    "leganes": "Leganés",
+    "bayern": "Bayern Munich",
+    "bayer leverkusen": "Leverkusen",
+    "borussia dortmund": "Dortmund",
+    "bvb": "Dortmund",
+    "eintracht frankfurt": "Eint Frankfurt",
+    "frankfurt": "Eint Frankfurt",
+    "borussia monchengladbach": "Gladbach",
+    "monchengladbach": "Gladbach",
+    "leipzig": "RB Leipzig",
+    "mainz": "Mainz 05",
+    "stuttgart": "Stuttgart",
+    "inter milan": "Inter",
+    "internazionale": "Inter",
+    "ac milan": "Milan",
+    "as roma": "Roma",
+    "hellas": "Hellas Verona",
+    "verona": "Hellas Verona",
+    "saint etienne": "Saint-Étienne",
+    "st etienne": "Saint-Étienne",
+    "olympique lyonnais": "Lyon",
+    "olympique marseille": "Marseille",
+}
+
 
 def normalize_name(name: str) -> str:
     """Lowercase, strip accents and punctuation for cross-dataset name lookups."""
@@ -456,4 +505,217 @@ def compare_players(
         "comparison": comparison_rows,
         "metric_leaders": metric_leaders,
         "not_found": missing_queries,
+    }
+
+
+def list_squads(
+    league: str | None = None,
+    db_path: Path | None = None,
+) -> list[dict[str, Any]]:
+    """List all Top-5 European League squads in scouting.db with aggregate squad stats."""
+    sql = """
+        SELECT
+            squad,
+            league,
+            COUNT(*) AS player_count,
+            ROUND(AVG(age), 1) AS avg_age,
+            SUM(goals) AS total_goals,
+            ROUND(SUM(COALESCE(market_value_eur_m, 0)), 1) AS total_market_value_eur_m
+        FROM players
+    """
+    params: list[Any] = []
+    if league and league.strip():
+        sql += " WHERE league = ?"
+        params.append(league.strip())
+    sql += " GROUP BY squad, league ORDER BY league ASC, squad ASC"
+
+    with _get_connection(db_path) as conn:
+        rows = conn.execute(sql, params).fetchall()
+
+    return [dict(r) for r in rows]
+
+
+def _resolve_squad_name(query_squad: str, conn: sqlite3.Connection) -> tuple[str | None, list[str]]:
+    """Resolve user squad input ('PSG', 'Man Utd', 'Atletico Madrid') to canonical DB `squad`."""
+    all_squads = [
+        str(r[0])
+        for r in conn.execute("SELECT DISTINCT squad FROM players ORDER BY squad").fetchall()
+    ]
+    norm_query = normalize_name(query_squad)
+    if not norm_query:
+        return None, all_squads[:5]
+
+    if norm_query in SQUAD_ALIASES:
+        target = SQUAD_ALIASES[norm_query]
+        if target in all_squads:
+            return target, []
+
+    norm_map: dict[str, str] = {normalize_name(sq): sq for sq in all_squads}
+    if norm_query in norm_map:
+        return norm_map[norm_query], []
+
+    for nk, sq in norm_map.items():
+        if norm_query in nk or nk in norm_query:
+            return sq, []
+
+    close = difflib.get_close_matches(norm_query, list(norm_map.keys()), n=5, cutoff=0.5)
+    return None, [norm_map[k] for k in close]
+
+
+def get_squad_tactical_profile(
+    squad_name: str,
+    db_path: Path | None = None,
+) -> dict[str, Any]:
+    """Compute a deterministic matchday squad profile, key threats, progression hubs, and weak spots."""
+    with _get_connection(db_path) as conn:
+        canonical_squad, suggestions = _resolve_squad_name(squad_name, conn)
+        if canonical_squad is None:
+            return {
+                "found": False,
+                "query": squad_name,
+                "suggestions": suggestions,
+            }
+
+        rows = conn.execute(
+            "SELECT * FROM players WHERE squad = ? ORDER BY minutes DESC",
+            (canonical_squad,),
+        ).fetchall()
+
+    players = [_row_to_profile_dict(r) for r in rows]
+    league = players[0]["league"] if players else "Unknown"
+
+    regulars = [p for p in players if int(p.get("minutes") or 0) >= 450]
+    if len(regulars) < 8:
+        regulars = players[:11]
+
+    def _avg(metric: str, subset: list[dict[str, Any]]) -> float:
+        vals = [float(p[metric]) for p in subset if p.get(metric) is not None]
+        return round(sum(vals) / len(vals), 2) if vals else 0.0
+
+    outfield_regulars = [p for p in regulars if p.get("pos_group") != "GK"]
+    avg_cmp = _avg("pass_cmp_pct", outfield_regulars)
+    avg_prgp = _avg("prog_passes_p90", outfield_regulars)
+    avg_prgc = _avg("prog_carries_p90", outfield_regulars)
+    avg_tkl_int = _avg("tkl_int_p90", outfield_regulars)
+    avg_aerial = _avg("aerial_won_pct", outfield_regulars)
+    avg_sca = _avg("sca_p90", outfield_regulars)
+
+    style_tags: list[str] = []
+    if avg_cmp >= 83.5 and avg_prgp >= 4.0:
+        style_tags.append("Possession & Progressive Build-Up")
+    elif avg_cmp < 80.0:
+        style_tags.append("Direct / Low-Possession Block")
+    else:
+        style_tags.append("Balanced Mid-Block Structure")
+
+    if avg_prgc >= 1.9:
+        style_tags.append("High Ball-Carrying & Transition Threat")
+    if avg_tkl_int >= 2.25:
+        style_tags.append("Aggressive Ball-Winning / Pressing")
+    if avg_aerial >= 53.5:
+        style_tags.append("Aerially Dominant")
+
+    def _compact_player(p: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "player_name": p["player_name"],
+            "pos_group": p["pos_group"],
+            "sub_position": p["sub_position"],
+            "age": p["age"],
+            "foot": p["foot"],
+            "minutes": p["minutes"],
+            "goals": p["goals"],
+            "assists": p["assists"],
+            "npxg_p90": p["npxg_p90"],
+            "xag_p90": p["xag_p90"],
+            "sca_p90": p["sca_p90"],
+            "prog_passes_p90": p["prog_passes_p90"],
+            "prog_carries_p90": p["prog_carries_p90"],
+            "pass_cmp_pct": p["pass_cmp_pct"],
+            "tkl_int_p90": p["tkl_int_p90"],
+            "aerial_won_pct": p["aerial_won_pct"],
+            "yellow_cards": p["yellow_cards"],
+            "red_cards": p["red_cards"],
+            "market_value_eur_m": p["market_value_eur_m"],
+        }
+
+    top_goal_threats = sorted(
+        outfield_regulars,
+        key=lambda p: (float(p.get("npxg_p90") or 0.0), int(p.get("goals") or 0)),
+        reverse=True,
+    )[:3]
+
+    top_progression_hubs = sorted(
+        outfield_regulars,
+        key=lambda p: float(p.get("prog_passes_p90") or 0.0),
+        reverse=True,
+    )[:3]
+
+    top_creators = sorted(
+        outfield_regulars,
+        key=lambda p: (float(p.get("sca_p90") or 0.0), float(p.get("xag_p90") or 0.0)),
+        reverse=True,
+    )[:3]
+
+    # Identify exploitable statistical triggers among starters (>= 600 mins)
+    starters = [p for p in outfield_regulars if int(p.get("minutes") or 0) >= 600] or outfield_regulars
+    weak_triggers: list[dict[str, Any]] = []
+    for p in starters:
+        pos = str(p.get("pos_group") or "")
+        sub = str(p.get("sub_position") or p.get("pos_group") or "")
+        cmp_val = p.get("pass_cmp_pct")
+        aer_val = p.get("aerial_won_pct")
+        yc = int(p.get("yellow_cards") or 0)
+        rc = int(p.get("red_cards") or 0)
+
+        if "DF" in pos and cmp_val is not None and float(cmp_val) < 81.5:
+            weak_triggers.append(
+                {
+                    "player_name": p["player_name"],
+                    "sub_position": sub,
+                    "trigger_type": "Pressing Trigger (Build-Up)",
+                    "detail": f"{cmp_val}% pass completion across {p['minutes']} mins",
+                }
+            )
+        if "DF" in pos and aer_val is not None and float(aer_val) < 52.0:
+            weak_triggers.append(
+                {
+                    "player_name": p["player_name"],
+                    "sub_position": sub,
+                    "trigger_type": "Aerial Mismatch Target",
+                    "detail": f"{aer_val}% aerial duel win rate ({p['minutes']} mins)",
+                }
+            )
+        if yc >= 6 or rc >= 1:
+            weak_triggers.append(
+                {
+                    "player_name": p["player_name"],
+                    "sub_position": sub,
+                    "trigger_type": "Discipline / 1v1 Foul Risk",
+                    "detail": f"{yc} yellows, {rc} reds in {p['minutes']} mins",
+                }
+            )
+
+    return {
+        "found": True,
+        "squad": canonical_squad,
+        "league": league,
+        "squad_size": len(players),
+        "total_goals": sum(int(p.get("goals") or 0) for p in players),
+        "total_market_value_eur_m": round(
+            sum(float(p.get("market_value_eur_m") or 0.0) for p in players), 1
+        ),
+        "tactical_style_tags": style_tags,
+        "outfield_averages": {
+            "pass_cmp_pct": avg_cmp,
+            "prog_passes_p90": avg_prgp,
+            "prog_carries_p90": avg_prgc,
+            "sca_p90": avg_sca,
+            "tkl_int_p90": avg_tkl_int,
+            "aerial_won_pct": avg_aerial,
+        },
+        "core_xi": [_compact_player(p) for p in players[:11]],
+        "top_goal_threats": [_compact_player(p) for p in top_goal_threats],
+        "top_progression_hubs": [_compact_player(p) for p in top_progression_hubs],
+        "top_chance_creators": [_compact_player(p) for p in top_creators],
+        "statistical_vulnerabilities": weak_triggers[:6],
     }

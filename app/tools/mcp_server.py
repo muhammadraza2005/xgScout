@@ -20,7 +20,9 @@ from app.tools.rag_tools import (
 from app.tools.sql_tools import (
     compare_players,
     get_player_profile,
+    get_squad_tactical_profile,
     list_leagues_and_positions,
+    list_squads,
     search_players,
 )
 
@@ -125,6 +127,25 @@ def mcp_compare_players(
     metrics: list[str] | None = None,
 ) -> dict[str, Any]:
     return compare_players(player_names=player_names, metrics=metrics)
+
+
+@mcp.tool(
+    name="xgscout_list_squads",
+    description="List all 96 Top-5 European League clubs in scouting.db with squad size, goals, and total market value.",
+)
+def mcp_list_squads(league: str | None = None) -> list[dict[str, Any]]:
+    return list_squads(league=league)
+
+
+@mcp.tool(
+    name="xgscout_get_squad_tactical_profile",
+    description=(
+        "Compute an opposition club's matchday statistical profile, tactical style tags, "
+        "top goal threats, progression hubs, and exploitable defensive triggers."
+    ),
+)
+def mcp_get_squad_tactical_profile(squad_name: str) -> dict[str, Any]:
+    return get_squad_tactical_profile(squad_name=squad_name)
 
 
 # ---------------------------------------------------------------------------
