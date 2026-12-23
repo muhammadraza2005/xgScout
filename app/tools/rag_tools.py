@@ -149,3 +149,146 @@ def index_knowledge_base(
     }
 
 
+def search_tactical_knowledge(
+    query: str,
+    top_k: int = 4,
+    include_past_reports: bool = True,
+    chroma_path: Path | None = None,
+    kb_dir: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Semantic vector search over tactical role playbooks and saved past scouting reports."""
+    if not query or not query.strip():
+        return []
+
+    safe_k = max(1, min(int(top_k), 12))
+    client = _get_chroma_client(chroma_path)
+    ef = _get_embedding_function()
+
+    playbooks_col = client.get_or_create_collection(
+        name=PLAYBOOKS_COLLECTION,
+        embedding_function=ef,
+        metadata={"hnsw:space": "cosine"},
+    )
+
+    # Auto-index on cold start if playbooks collection is empty
+    if playbooks_col.count() == 0:
+        index_knowledge_base(reset=False, kb_dir=kb_dir, chroma_path=chroma_path)
+
+    results: list[KnowledgeChunk] = []
+
+    pb_count = playbooks_col.count()
+    if pb_count > 0:
+        res = playbooks_col.query(
+            query_texts=[query],
+            n_results=min(safe_k, pb_count),
+            include=["documents", "metadatas", "distances"],
+        )
+        ids = (res.get("ids") or [[]])[0]
+        docs = (res.get("documents") or [[]])[0]
+        metas = (res.get("metadatas") or [[]])[0]
+        dists = (res.get("distances") or [[]])[0]
+
+        for cid, doc, meta, dist in zip(ids, docs, metas, dists):
+            similarity = round(max(0.0, min(1.0, 1.0 - float(dist))), 4)
+            meta = meta or {}
+            results.append(
+                KnowledgeChunk(
+                    chunk_id=str(cid),
+                    source=str(meta.get("source", "unknown")),
+                    doc_type="playbook",
+                    role_title=str(meta.get("role_title", "")),
+                    section=str(meta.get("section", "")),
+                    content=str(doc),
+                    similarity_score=similarity,
+                )
+            )
+
+    if include_past_reports:
+        mem_col = client.get_or_create_collection(
+            name=MEMORY_COLLECTION,
+            embedding_function=ef,
+            metadata={"hnsw:space": "cosine"},
+        )
+        mem_count = mem_col.count()
+        if mem_count > 0:
+            m_res = mem_col.query(
+                query_texts=[query],
+                n_results=min(max(2, safe_k // 2), mem_count),
+                include=["documents", "metadatas", "distances"],
+            )
+            m_ids = (m_res.get("ids") or [[]])[0]
+            m_docs = (m_res.get("documents") or [[]])[0]
+            m_metas = (m_res.get("metadatas") or [[]])[0]
+            m_dists = (m_res.get("distances") or [[]])[0]
+
+            for cid, doc, meta, dist in zip(m_ids, m_docs, m_metas, m_dists):
+                similarity = round(max(0.0, min(1.0, 1.0 - float(dist))), 4)
+                meta = meta or {}
+                results.append(
+                    KnowledgeChunk(
+                        chunk_id=str(cid),
+                        source=str(meta.get("source", cid)),
+                        doc_type="past_report",
+                        role_title=str(meta.get("role_title", "")),
+                        section=str(meta.get("section", "Past Scouting Report")),
+                        content=str(doc),
+                        similarity_score=similarity,
+                    )
+                )
+
+    results.sort(key=lambda item: item.similarity_score, reverse=True)
+    return [chunk.model_dump() for chunk in results[:safe_k]]
+
+
+def save_scouting_report_to_memory(
+    report_id: str,
+    target_role: str,
+    summary_text: str,
+    recommended_players: list[str],
+    max_budget_eur_m: float | None = None,
+    chroma_path: Path | None = None,
+) -> dict[str, Any]:
+    """Persist a finalized scouting committee report into ChromaDB episodic memory."""
+    client = _get_chroma_client(chroma_path)
+    ef = _get_embedding_function()
+
+    mem_col = client.get_or_create_collection(
+        name=MEMORY_COLLECTION,
+        embedding_function=ef,
+        metadata={"hnsw:space": "cosine"},
+    )
+
+    created_at = datetime.now(timezone.utc).isoformat()
+    players_csv = ", ".join(recommended_players)
+    budget_label = f"<= EUR {max_budget_eur_m}M" if max_budget_eur_m is not None else "Uncapped"
+
+    document = (
+        f"Past Committee Scouting Report ({report_id})\n"
+        f"Target Role: {target_role} | Budget: {budget_label}\n"
+        f"Recommended Targets: {players_csv}\n"
+        f"Executive Summary:\n{summary_text.strip()}"
+    )
+
+    metadata: dict[str, str | int | float | bool] = {
+        "source": f"report:{report_id}",
+        "doc_type": "past_report",
+        "role_title": target_role,
+        "section": "Past Scouting Report",
+        "recommended_players": players_csv,
+        "created_at": created_at,
+    }
+    if max_budget_eur_m is not None:
+        metadata["max_budget_eur_m"] = float(max_budget_eur_m)
+
+    mem_col.upsert(
+        ids=[f"report::{_slugify(report_id)}"],
+        documents=[document],
+        metadatas=[metadata],
+    )
+
+    return {
+        "saved": True,
+        "report_id": report_id,
+        "collection": MEMORY_COLLECTION,
+        "total_saved_reports": mem_col.count(),
+    }
