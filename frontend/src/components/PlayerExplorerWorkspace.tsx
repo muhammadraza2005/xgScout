@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Search } from "lucide-react";
+import { Check } from "lucide-react";
 import {
   comparePlayers,
   getPlayersMetadata,
@@ -28,7 +28,9 @@ export function PlayerExplorerWorkspace() {
   const [loading, setLoading] = useState(false);
 
   const [selectedNames, setSelectedNames] = useState<string[]>([]);
-  const [comparison, setComparison] = useState<PlayerComparisonResponse | null>(null);
+  const [comparison, setComparison] = useState<PlayerComparisonResponse | null>(
+    null
+  );
 
   useEffect(() => {
     getPlayersMetadata()
@@ -55,7 +57,15 @@ export function PlayerExplorerWorkspace() {
     } finally {
       setLoading(false);
     }
-  }, [league, subPosition, maxAge, maxValue, preferredFoot, minMinutes, sortBy]);
+  }, [
+    league,
+    subPosition,
+    maxAge,
+    maxValue,
+    preferredFoot,
+    minMinutes,
+    sortBy,
+  ]);
 
   useEffect(() => {
     runSearch();
@@ -96,53 +106,64 @@ export function PlayerExplorerWorkspace() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-line bg-card p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-semibold text-ink">
-              Quantitative SQLite player explorer
-            </h2>
-            <p className="mt-1 text-sm text-ink-secondary">
-              Deterministic multi-filter scouting over{" "}
-              {meta ? meta.total_players.toLocaleString() : "2,707"} Top-5 European League players (select 2–4 rows to compare head-to-head)
-            </p>
-          </div>
-          {selectedNames.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setSelectedNames([])}
-              className="rounded bg-burnt-subtle px-2.5 py-1 text-xs font-medium text-burnt hover:bg-burnt hover:text-[#FCFBF7]"
-            >
-              Clear selection ({selectedNames.length}/4)
-            </button>
-          )}
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+        <div>
+          <div className="font-mono text-xs text-ink-muted">03 · Database</div>
+          <h1 className="mt-1 text-[28px] font-medium leading-[1.15] text-ink">
+            Top-5-League player explorer
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-[14px] text-ink-secondary">
+            Filter{" "}
+            {meta ? meta.total_players.toLocaleString() : "2,707"} players across
+            FBref 2024/25 per-90 stats and Transfermarkt valuations, and click 2 to 4 rows to compare
+          </p>
         </div>
+        {selectedNames.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setSelectedNames([])}
+            className="h-9 rounded-lg border border-line-strong bg-card px-3 text-xs font-medium text-ink transition-colors duration-150 ease-out hover:bg-panel"
+          >
+            Clear ({selectedNames.length}/4)
+          </button>
+        )}
+      </header>
 
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+      {/* Uniform h-9 (36px) filter controls on 4px grid */}
+      <div className="rounded-xl border border-line bg-card p-5 shadow-card">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
           <div>
-            <label className="block text-xs font-medium text-ink-secondary">League</label>
+            <label className="block text-xs text-ink-secondary">League</label>
             <select
               value={league}
               onChange={(e) => setLeague(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-line-strong bg-canvas px-2.5 py-2 text-xs text-ink focus:border-burnt focus:outline-none"
+              className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-canvas px-2.5 text-xs text-ink focus:border-ember focus:outline-none"
             >
               <option value="">All 5 leagues</option>
-              {(meta?.leagues || ["Premier League", "La Liga", "Serie A", "Bundesliga", "Ligue 1"]).map(
-                (lg) => (
-                  <option key={lg} value={lg}>
-                    {lg}
-                  </option>
-                )
-              )}
+              {(
+                meta?.leagues || [
+                  "Premier League",
+                  "La Liga",
+                  "Serie A",
+                  "Bundesliga",
+                  "Ligue 1",
+                ]
+              ).map((lg) => (
+                <option key={lg} value={lg}>
+                  {lg}
+                </option>
+              ))}
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink-secondary">Sub-position</label>
+            <label className="block text-xs text-ink-secondary">
+              Sub-position
+            </label>
             <select
               value={subPosition}
               onChange={(e) => setSubPosition(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-line-strong bg-canvas px-2.5 py-2 text-xs text-ink focus:border-burnt focus:outline-none"
+              className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-canvas px-2.5 text-xs text-ink focus:border-ember focus:outline-none"
             >
               <option value="">Any role</option>
               {(
@@ -166,33 +187,35 @@ export function PlayerExplorerWorkspace() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink-secondary">Max age</label>
+            <label className="block text-xs text-ink-secondary">Max age</label>
             <input
               type="number"
               value={maxAge}
               onChange={(e) => setMaxAge(e.target.value)}
               placeholder="23"
-              className="mt-1 w-full rounded-lg border border-line-strong bg-canvas px-2.5 py-2 font-mono text-xs text-ink tabular-nums focus:border-burnt focus:outline-none"
+              className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-canvas px-2.5 font-mono text-xs text-ink tabular-nums focus:border-ember focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink-secondary">Max value (€M)</label>
+            <label className="block text-xs text-ink-secondary">
+              Max fee (€M)
+            </label>
             <input
               type="number"
               value={maxValue}
               onChange={(e) => setMaxValue(e.target.value)}
               placeholder="30"
-              className="mt-1 w-full rounded-lg border border-line-strong bg-canvas px-2.5 py-2 font-mono text-xs text-ink tabular-nums focus:border-burnt focus:outline-none"
+              className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-canvas px-2.5 font-mono text-xs text-ink tabular-nums focus:border-ember focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink-secondary">Foot</label>
+            <label className="block text-xs text-ink-secondary">Foot</label>
             <select
               value={preferredFoot}
               onChange={(e) => setPreferredFoot(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-line-strong bg-canvas px-2.5 py-2 text-xs text-ink focus:border-burnt focus:outline-none"
+              className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-canvas px-2.5 text-xs text-ink focus:border-ember focus:outline-none"
             >
               <option value="">Any foot</option>
               <option value="left">Left</option>
@@ -202,21 +225,23 @@ export function PlayerExplorerWorkspace() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink-secondary">Min minutes</label>
+            <label className="block text-xs text-ink-secondary">
+              Min minutes
+            </label>
             <input
               type="number"
               value={minMinutes}
               onChange={(e) => setMinMinutes(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-line-strong bg-canvas px-2.5 py-2 font-mono text-xs text-ink tabular-nums focus:border-burnt focus:outline-none"
+              className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-canvas px-2.5 font-mono text-xs text-ink tabular-nums focus:border-ember focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink-secondary">Rank metric</label>
+            <label className="block text-xs text-ink-secondary">Sort by</label>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-line-strong bg-canvas px-2.5 py-2 font-mono text-xs text-ink focus:border-burnt focus:outline-none"
+              className="mt-1.5 h-9 w-full rounded-lg border border-line-strong bg-canvas px-2.5 font-mono text-xs text-ink focus:border-ember focus:outline-none"
             >
               {[
                 "prog_passes_p90",
@@ -240,55 +265,75 @@ export function PlayerExplorerWorkspace() {
 
       {comparison && chartSeries.length >= 2 && (
         <MetricComparisonChart
-          title={`Head-to-head comparison (${comparison.players_compared.join(" vs ")})`}
-          subtitle="Click rows in the table below to add or remove up to 4 players"
+          title={`Head-to-head comparison · ${comparison.players_compared.join(" vs ")}`}
+          subtitle="Click rows below to add or remove up to 4 players"
           players={chartSeries}
           metrics={[
-            { key: "prog_passes_p90", label: "Progressive passes / 90" },
-            { key: "prog_carries_p90", label: "Progressive carries / 90" },
-            { key: "pass_cmp_pct", label: "Pass completion", unit: "%" },
-            { key: "tkl_int_p90", label: "Tackles + interceptions / 90" },
-            { key: "npxg_p90", label: "Non-penalty xG / 90" },
-            { key: "sca_p90", label: "Shot-creating actions / 90" },
+            {
+              key: "prog_passes_p90",
+              label: "Progressive passes / 90",
+              decimals: 2,
+            },
+            {
+              key: "prog_carries_p90",
+              label: "Progressive carries / 90",
+              decimals: 2,
+            },
+            {
+              key: "pass_cmp_pct",
+              label: "Pass completion",
+              decimals: 1,
+              suffix: "%",
+            },
+            {
+              key: "tkl_int_p90",
+              label: "Tackles + interceptions / 90",
+              decimals: 2,
+            },
+            { key: "npxg_p90", label: "Non-penalty xG / 90", decimals: 2 },
+            {
+              key: "sca_p90",
+              label: "Shot-creating actions / 90",
+              decimals: 2,
+            },
             {
               key: "market_value_eur_m",
               label: "Market value",
-              unit: "M €",
+              decimals: 1,
+              prefix: "€",
+              suffix: "M",
               lowerIsBetter: true,
             },
           ]}
         />
       )}
 
-      {/* Results Table */}
-      <div className="overflow-hidden rounded-xl border border-line bg-card">
-        <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-ink">
-            <Search className="h-3.5 w-3.5 text-burnt" strokeWidth={1.75} />
-            <span>
-              {loading ? "Querying SQLite…" : `${players.length} matching players`}
-            </span>
-          </div>
+      {/* Uniformly formatted tabular-nums table with distinct header, hover, selected & focus states */}
+      <div className="overflow-hidden rounded-xl border border-line bg-card shadow-card">
+        <div className="flex items-center justify-between border-b border-line px-5 py-3">
+          <span className="text-xs font-medium text-ink">
+            {loading ? "Querying SQLite…" : `${players.length} matching players`}
+          </span>
           <span className="font-mono text-xs text-ink-muted">
-            Sorted by {sortBy}
+            Ordered by {sortBy}
           </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-line bg-panel text-ink-secondary">
-                <th className="w-10 px-4 py-2.5 font-semibold">Cmp</th>
-                <th className="px-4 py-2.5 font-semibold">Player</th>
-                <th className="px-4 py-2.5 font-semibold">Squad</th>
-                <th className="px-3 py-2.5 text-right font-semibold">Age</th>
-                <th className="px-3 py-2.5 text-right font-semibold">Mins</th>
-                <th className="px-3 py-2.5 text-right font-semibold">PrgP/90</th>
-                <th className="px-3 py-2.5 text-right font-semibold">PrgC/90</th>
-                <th className="px-3 py-2.5 text-right font-semibold">Cmp%</th>
-                <th className="px-3 py-2.5 text-right font-semibold">Tkl+Int</th>
-                <th className="px-3 py-2.5 text-right font-semibold">npxG/90</th>
-                <th className="px-4 py-2.5 text-right font-semibold">Value</th>
+              <tr className="border-b border-line bg-panel/70 text-ink-secondary">
+                <th className="w-10 px-4 py-2.5 font-medium">Cmp</th>
+                <th className="px-4 py-2.5 font-medium">Player</th>
+                <th className="px-4 py-2.5 font-medium">Club</th>
+                <th className="px-3 py-2.5 text-right font-medium">Age</th>
+                <th className="px-3 py-2.5 text-right font-medium">Mins</th>
+                <th className="px-3 py-2.5 text-right font-medium">PrgP/90</th>
+                <th className="px-3 py-2.5 text-right font-medium">PrgC/90</th>
+                <th className="px-3 py-2.5 text-right font-medium">Cmp%</th>
+                <th className="px-3 py-2.5 text-right font-medium">Tkl+Int</th>
+                <th className="px-3 py-2.5 text-right font-medium">npxG/90</th>
+                <th className="px-4 py-2.5 text-right font-medium">Value</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -297,55 +342,74 @@ export function PlayerExplorerWorkspace() {
                 return (
                   <tr
                     key={`${p.player_name}-${p.squad}`}
+                    tabIndex={0}
                     onClick={() => toggleSelect(p.player_name)}
-                    className={`cursor-pointer transition-colors ${
-                      isSelected ? "bg-burnt-subtle" : "hover:bg-panel/80"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        toggleSelect(p.player_name);
+                      }
+                    }}
+                    className={`cursor-pointer transition-colors duration-150 ease-out focus-visible:bg-ember-subtle focus-visible:outline-none ${
+                      isSelected ? "bg-ember-subtle" : "hover:bg-panel/50"
                     }`}
                   >
-                    <td className="px-4 py-2.5">
+                    <td className="px-4 py-3">
                       <span
                         className={`inline-flex h-4 w-4 items-center justify-center rounded border ${
                           isSelected
-                            ? "border-burnt bg-burnt text-[#FCFBF7]"
+                            ? "border-ember bg-ember text-[#FDFBF7]"
                             : "border-line-strong bg-canvas"
                         }`}
                       >
-                        {isSelected && <Check className="h-3 w-3" strokeWidth={2.2} />}
+                        {isSelected && (
+                          <Check className="h-3 w-3" strokeWidth={2} />
+                        )}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5">
-                      <div className="font-semibold text-ink">{p.player_name}</div>
-                      <div className="text-[11px] text-ink-muted">
+                    <td className="px-4 py-3">
+                      <div className="text-[13px] font-medium text-ink">
+                        {p.player_name}
+                      </div>
+                      <div className="text-xs text-ink-muted">
                         {p.sub_position || p.pos_group} · {p.foot || "—"}
                       </div>
                     </td>
-                    <td className="px-4 py-2.5 text-ink-secondary">
-                      <div className="font-medium text-ink">{p.squad}</div>
-                      <div className="text-[11px] text-ink-muted">{p.league}</div>
+                    <td className="px-4 py-3">
+                      <div className="text-[13px] text-ink">{p.squad}</div>
+                      <div className="text-xs text-ink-muted">{p.league}</div>
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono text-ink-secondary tabular-nums">
-                      {p.age ?? "—"}
+                    <td className="px-3 py-3 text-right font-mono text-ink-secondary tabular-nums">
+                      {p.age !== null ? Math.round(p.age) : "—"}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono text-ink-secondary tabular-nums">
-                      {p.minutes}
+                    <td className="px-3 py-3 text-right font-mono text-ink-secondary tabular-nums">
+                      {p.minutes.toLocaleString()}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono font-medium text-ink tabular-nums">
-                      {p.prog_passes_p90 ?? "—"}
+                    <td className="px-3 py-3 text-right font-mono font-medium text-ink tabular-nums">
+                      {p.prog_passes_p90 !== null
+                        ? p.prog_passes_p90.toFixed(2)
+                        : "—"}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono text-ink-secondary tabular-nums">
-                      {p.prog_carries_p90 ?? "—"}
+                    <td className="px-3 py-3 text-right font-mono text-ink-secondary tabular-nums">
+                      {p.prog_carries_p90 !== null
+                        ? p.prog_carries_p90.toFixed(2)
+                        : "—"}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono text-ink-secondary tabular-nums">
-                      {p.pass_cmp_pct !== null ? `${p.pass_cmp_pct}%` : "—"}
+                    <td className="px-3 py-3 text-right font-mono text-ink-secondary tabular-nums">
+                      {p.pass_cmp_pct !== null
+                        ? `${p.pass_cmp_pct.toFixed(1)}%`
+                        : "—"}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono text-ink-secondary tabular-nums">
-                      {p.tkl_int_p90 ?? "—"}
+                    <td className="px-3 py-3 text-right font-mono text-ink-secondary tabular-nums">
+                      {p.tkl_int_p90 !== null ? p.tkl_int_p90.toFixed(2) : "—"}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono text-ink-secondary tabular-nums">
-                      {p.npxg_p90 ?? "—"}
+                    <td className="px-3 py-3 text-right font-mono text-ink-secondary tabular-nums">
+                      {p.npxg_p90 !== null ? p.npxg_p90.toFixed(2) : "—"}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono font-semibold text-burnt tabular-nums">
-                      {p.market_value_eur_m !== null ? `€${p.market_value_eur_m}M` : "—"}
+                    <td className="px-4 py-3 text-right font-mono font-medium text-ink tabular-nums">
+                      {p.market_value_eur_m !== null
+                        ? `€${p.market_value_eur_m.toFixed(1)}M`
+                        : "—"}
                     </td>
                   </tr>
                 );

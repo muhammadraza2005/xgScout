@@ -1,15 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  AlertCircle,
-  Clock,
-  FileText,
-  Play,
-  ShieldAlert,
-  Square,
-  Trash2,
-} from "lucide-react";
+import { AlertCircle, FileText, Play, Square, Trash2 } from "lucide-react";
 import {
   ApiError,
   deleteScoutingSession,
@@ -27,12 +19,12 @@ import { AgentStreamPanel, type StepDefinition } from "./AgentStreamPanel";
 import { MetricComparisonChart } from "./MetricComparisonChart";
 
 const COMMITTEE_STEPS: StepDefinition[] = [
-  { id: "brief_parser", label: "Brief intake", roleTag: "01 INTAKE" },
-  { id: "data_scout", label: "Data scout", roleTag: "02 SQLITE" },
-  { id: "tactical_analyst", label: "Tactical fit", roleTag: "03 RAG" },
-  { id: "market_scout", label: "Market & risk", roleTag: "04 LIVE" },
-  { id: "sporting_director", label: "Director gate", roleTag: "05 CRITIC" },
-  { id: "report_synthesizer", label: "Final dossier", roleTag: "06 SYNTH" },
+  { id: "brief_parser", label: "Brief intake", roleTag: "01 · Intake" },
+  { id: "data_scout", label: "Data scout", roleTag: "02 · SQLite" },
+  { id: "tactical_analyst", label: "Tactical fit", roleTag: "03 · Playbooks" },
+  { id: "market_scout", label: "Market & risk", roleTag: "04 · Live news" },
+  { id: "sporting_director", label: "Director gate", roleTag: "05 · Critic" },
+  { id: "report_synthesizer", label: "Final dossier", roleTag: "06 · Dossier" },
 ];
 
 const PRESET_BRIEFS = [
@@ -60,7 +52,7 @@ export function RecruitmentWorkspace() {
       const data = await listScoutingSessions();
       setSessions(data);
     } catch {
-      // Backend may be offline initially
+      // Backend offline
     }
   }, []);
 
@@ -107,7 +99,7 @@ export function RecruitmentWorkspace() {
             setRevisionCount(finalRep.revision_count);
           }
           if (evt.event === "error") {
-            setErrorBanner(evt.errors.join("; ") || "Stream encountered an error");
+            setErrorBanner(evt.errors.join("; ") || "Stream failed");
           }
         },
         controller.signal
@@ -117,10 +109,10 @@ export function RecruitmentWorkspace() {
       if ((err as Error).name !== "AbortError") {
         if (err instanceof ApiError && err.status === 503) {
           setErrorBanner(
-            "GEMINI_API_KEY is not configured in .env yet. Add your Google AI Studio key to .env and restart FastAPI (you can already use Player Explorer, 96-Club Snapshots, and Tactical RAG search offline)."
+            "GEMINI_API_KEY is missing in .env. Add your Google AI Studio key and restart FastAPI to stream committee sessions. Player explorer, 96-club matchday profiles, and playbook search already work offline."
           );
         } else {
-          setErrorBanner((err as Error).message || "Unable to connect to FastAPI server");
+          setErrorBanner((err as Error).message || "Cannot reach FastAPI server");
         }
       }
     } finally {
@@ -181,315 +173,359 @@ export function RecruitmentWorkspace() {
   }));
 
   return (
-    <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-      {/* Main Column */}
-      <div className="space-y-6 xl:col-span-9">
-        <div className="rounded-xl border border-line bg-card p-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <h2 className="text-lg font-semibold text-ink">
-                Recruitment committee brief
-              </h2>
-              <p className="mt-1 text-sm text-ink-secondary">
-                Describe role, tactical system, age ceiling, preferred foot, and budget in EUR millions
-              </p>
-            </div>
-            <span className="rounded bg-burnt-subtle px-2 py-0.5 font-mono text-xs font-medium text-burnt">
-              LangGraph + SSE
-            </span>
-          </div>
+    <div className="space-y-6">
+      {/* Page title placed on calm open canvas space */}
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+        <div>
+          <div className="font-mono text-xs text-ink-muted">01 · Committee</div>
+          <h1 className="mt-1 text-[28px] font-medium leading-[1.15] text-ink">
+             European recruitment committee
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-[14px] text-ink-secondary">
+            Shortlist Top-5-League targets across SQLite match stats, tactical role playbooks, Transfermarkt contracts, and live injury news
+          </p>
+        </div>
+        <span className="font-mono text-xs text-ink-muted">
+          6 specialist nodes · Max 2 revisions
+        </span>
+      </header>
 
-          <div className="mt-4">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <div className="space-y-6 xl:col-span-9">
+          <div className="rounded-xl border border-line bg-card p-6 shadow-card">
+            <label
+              htmlFor="recruitment-brief"
+              className="block text-[13px] font-medium text-ink"
+            >
+              Scouting brief
+            </label>
             <textarea
+              id="recruitment-brief"
               rows={3}
               value={briefInput}
               onChange={(e) => setBriefInput(e.target.value)}
-              placeholder="Find 3 U23 left-footed ball-playing CBs for a high-line 4-3-3 under €25M"
-              className="w-full rounded-lg border border-line-strong bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder-ink-muted focus:border-burnt focus:outline-none"
+              placeholder="Role, tactical system, age limit, preferred foot, and maximum fee in EUR millions"
+              className="mt-2 w-full rounded-lg border border-line-strong bg-canvas p-3 text-[14px] leading-5 text-ink placeholder-ink-muted focus:border-ember focus:outline-none"
             />
-          </div>
 
-          <div className="mt-3 flex flex-wrap gap-2">
-            {PRESET_BRIEFS.map((preset, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => setBriefInput(preset)}
-                className="rounded-lg border border-line bg-panel px-2.5 py-1.5 text-left text-xs text-ink-secondary transition-colors hover:border-burnt/40 hover:bg-burnt-subtle hover:text-ink"
-              >
-                {preset}
-              </button>
-            ))}
-          </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {PRESET_BRIEFS.map((preset, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setBriefInput(preset)}
+                  className="rounded-lg border border-line bg-panel px-3 py-1.5 text-left text-xs text-ink-secondary transition-colors duration-150 ease-out hover:border-line-strong hover:text-ink"
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
 
-          <div className="mt-5 flex items-center gap-3">
-            {!isStreaming ? (
-              <button
-                type="button"
-                onClick={handleStartStream}
-                className="inline-flex items-center gap-2 rounded-lg bg-burnt px-4 py-2 text-sm font-medium text-[#FCFBF7] transition-colors hover:bg-burnt-mid"
-              >
-                <Play className="h-4 w-4" strokeWidth={1.75} />
-                Convene committee
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleStopStream}
-                className="inline-flex items-center gap-2 rounded-lg border border-line-strong bg-panel px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-elevated"
-              >
-                <Square className="h-4 w-4 text-red-700" strokeWidth={1.75} />
-                Stop stream
-              </button>
+            <div className="mt-5 flex items-center gap-3">
+              {!isStreaming ? (
+                <button
+                  type="button"
+                  onClick={handleStartStream}
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-ember px-4 text-[14px] font-medium text-[#FDFBF7] transition-[background-color,transform] duration-150 ease-out hover:bg-ember-hover active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
+                >
+                  <Play className="h-4 w-4" strokeWidth={1.5} />
+                  Convene committee
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleStopStream}
+                  className="inline-flex h-10 items-center gap-2 rounded-lg border border-line-strong bg-panel px-4 text-[14px] font-medium text-ink transition-[background-color,transform] duration-150 ease-out hover:bg-elevated active:scale-[0.98]"
+                >
+                  <Square className="h-4 w-4 text-[#dc2626]" strokeWidth={1.5} />
+                  Stop stream
+                </button>
+              )}
+            </div>
+
+            {errorBanner && (
+              <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-ember/30 bg-ember-subtle p-3.5 text-xs leading-5 text-ink">
+                <AlertCircle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-ember"
+                  strokeWidth={1.5}
+                />
+                <span>{errorBanner}</span>
+              </div>
             )}
           </div>
 
-          {errorBanner && (
-            <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-burnt/30 bg-burnt-subtle px-3.5 py-3 text-xs leading-relaxed text-ink">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-burnt" strokeWidth={1.75} />
-              <span>{errorBanner}</span>
+          <AgentStreamPanel
+            title="Deliberation stages"
+            steps={COMMITTEE_STEPS}
+            completedNodes={completedNodes}
+            isStreaming={isStreaming}
+            revisionCount={revisionCount}
+            logs={logs}
+            threadId={activeThreadId}
+          />
+
+          {report && (
+            <div className="space-y-6">
+              <div className="rounded-xl border border-line bg-card p-6 shadow-card">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-4">
+                  <div>
+                    <span className="font-mono text-xs text-ember">
+                      {report.brief.sub_position ||
+                        report.brief.position ||
+                        "Recruitment dossier"}
+                    </span>
+                    <h2 className="mt-1 text-xl font-medium text-ink">
+                      {report.brief.target_role}
+                    </h2>
+                  </div>
+                  <div className="flex items-center gap-4 font-mono text-xs text-ink-muted tabular-nums">
+                    <span>{report.recommendations.length} targets</span>
+                    <span>{report.revision_count} revisions</span>
+                  </div>
+                </div>
+
+                <p className="mt-4 text-[14px] leading-6 text-ink-secondary">
+                  {report.executive_summary}
+                </p>
+
+                {report.rejected_or_flagged_notes.length > 0 && (
+                  <div className="mt-4 rounded-lg border border-line bg-panel p-4">
+                    <div className="text-xs font-medium text-ink">
+                      Sporting director notes
+                    </div>
+                    <ul className="mt-2 space-y-1 text-xs leading-5 text-ink-secondary">
+                      {report.rejected_or_flagged_notes.map((note, idx) => (
+                        <li key={idx}>• {note}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              <MetricComparisonChart
+                title="Shortlist per-90 comparison"
+                subtitle="2024/25 Top-5 European League SQLite stats and Transfermarkt valuations"
+                players={chartSeries}
+                metrics={[
+                  {
+                    key: "prog_passes_p90",
+                    label: "Progressive passes / 90",
+                    decimals: 2,
+                  },
+                  {
+                    key: "prog_carries_p90",
+                    label: "Progressive carries / 90",
+                    decimals: 2,
+                  },
+                  {
+                    key: "pass_cmp_pct",
+                    label: "Pass completion",
+                    decimals: 1,
+                    suffix: "%",
+                  },
+                  {
+                    key: "tkl_int_p90",
+                    label: "Tackles + interceptions / 90",
+                    decimals: 2,
+                  },
+                  {
+                    key: "npxg_p90",
+                    label: "Non-penalty xG / 90",
+                    decimals: 2,
+                  },
+                  {
+                    key: "sca_p90",
+                    label: "Shot-creating actions / 90",
+                    decimals: 2,
+                  },
+                  {
+                    key: "market_value_eur_m",
+                    label: "Market value",
+                    decimals: 1,
+                    prefix: "€",
+                    suffix: "M",
+                    lowerIsBetter: true,
+                  },
+                ]}
+              />
+
+              <div className="space-y-4">
+                {report.recommendations.map((rec: RecommendedTarget) => (
+                  <div
+                    key={rec.player_name}
+                    className="rounded-xl border border-line bg-card p-6 shadow-card"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
+                      <div>
+                        <div className="flex items-center gap-2.5">
+                          <span className="rounded bg-ember px-2 py-0.5 font-mono text-xs font-medium text-[#FDFBF7] tabular-nums">
+                            #{rec.rank}
+                          </span>
+                          <h3 className="text-base font-medium text-ink">
+                            {rec.player_name}
+                          </h3>
+                          <span className="text-[13px] text-ink-secondary">
+                            {rec.squad} · {rec.league}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 flex flex-wrap gap-3 font-mono text-xs text-ink-muted tabular-nums">
+                          <span>
+                            Age {rec.age !== null ? Math.round(rec.age) : "—"}
+                          </span>
+                          <span>Foot {rec.candidate_data.foot || "—"}</span>
+                          <span>
+                            {rec.candidate_data.minutes.toLocaleString()} mins
+                          </span>
+                          <span>
+                            {rec.market_value_eur_m !== null
+                              ? `€${rec.market_value_eur_m.toFixed(1)}M`
+                              : "Unvalued"}
+                          </span>
+                          <span>
+                            Expires{" "}
+                            {rec.market_risk.contract_expiration_date || "—"}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-4">
+                        <span className="font-mono text-xs text-ink-secondary">
+                          {rec.recommendation_tier}
+                        </span>
+                        <div className="text-right font-mono tabular-nums">
+                          <div className="text-2xl font-medium leading-none text-ink">
+                            {rec.overall_score.toFixed(1)}
+                          </div>
+                          <div className="mt-1 text-xs text-ink-muted">
+                            Score / 10
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p className="mt-4 text-[14px] leading-6 text-ink">
+                      {rec.executive_verdict}
+                    </p>
+
+                    <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <div className="rounded-lg border border-line bg-canvas p-4">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-medium text-ink">
+                            Tactical fit (Playbook RAG)
+                          </span>
+                          <span className="font-mono text-ink tabular-nums">
+                            {rec.tactical_evaluation.tactical_fit_score.toFixed(1)} / 10
+                          </span>
+                        </div>
+                        <p className="mt-2 text-[13px] leading-5 text-ink-secondary">
+                          {rec.tactical_evaluation.system_fit_summary}
+                        </p>
+                        {rec.tactical_evaluation.benchmark_alignment.length > 0 && (
+                          <ul className="mt-2.5 space-y-1 font-mono text-xs text-ink-secondary">
+                            {rec.tactical_evaluation.benchmark_alignment
+                              .slice(0, 3)
+                              .map((b, i) => (
+                                <li key={i}>• {b}</li>
+                              ))}
+                          </ul>
+                        )}
+                      </div>
+
+                      <div className="rounded-lg border border-line bg-canvas p-4">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-medium text-ink">
+                            Market, contract & live risk
+                          </span>
+                          <span className="font-mono text-ink-secondary tabular-nums">
+                            {rec.market_risk.value_for_money_score.toFixed(1)} / 10 ·{" "}
+                            {rec.market_risk.risk_level} risk
+                          </span>
+                        </div>
+                        <p className="mt-2 text-[13px] leading-5 text-ink-secondary">
+                          {rec.market_risk.risk_summary}
+                        </p>
+                        <div className="mt-2.5 font-mono text-xs text-ink-muted">
+                          {rec.market_risk.availability_status} ·{" "}
+                          {rec.market_risk.contract_leverage}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>
 
-        <AgentStreamPanel
-          title="Committee deliberation pipeline"
-          steps={COMMITTEE_STEPS}
-          completedNodes={completedNodes}
-          isStreaming={isStreaming}
-          revisionCount={revisionCount}
-          logs={logs}
-          threadId={activeThreadId}
-        />
+        {/* Saved SQLite Checkpoint Sessions */}
+        <div className="xl:col-span-3">
+          <div className="rounded-xl border border-line bg-card p-5 shadow-card">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <h2 className="text-sm font-medium text-ink">Saved sessions</h2>
+              <span className="font-mono text-xs text-ink-muted tabular-nums">
+                {sessions.length}
+              </span>
+            </div>
 
-        {report && (
-          <div className="space-y-6">
-            {/* Executive Summary */}
-            <div className="rounded-xl border border-line bg-card p-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-4">
-                <div>
-                  <span className="font-mono text-xs font-medium text-burnt">
-                    {report.brief.sub_position || report.brief.position || "Target dossier"}
-                  </span>
-                  <h3 className="mt-1 text-xl font-semibold text-ink">
-                    {report.brief.target_role}
-                  </h3>
-                </div>
-                <div className="flex items-center gap-4 font-mono text-xs text-ink-muted tabular-nums">
-                  <span>Targets: {report.recommendations.length}</span>
-                  <span>Revisions: {report.revision_count}</span>
-                </div>
-              </div>
-
-              <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
-                {report.executive_summary}
+            {sessions.length === 0 ? (
+              <p className="mt-4 text-[13px] leading-5 text-ink-muted">
+                Completed committee dossiers persist in SQLite checkpoints across restarts
               </p>
+            ) : (
+              <div className="mt-3 space-y-2">
+                {sessions.map((s) => {
+                  const isSelected = activeThreadId === s.thread_id;
+                  return (
+                    <div
+                      key={s.thread_id}
+                      className={`rounded-lg border p-3 transition-colors duration-150 ease-out ${
+                        isSelected
+                          ? "border-ember bg-ember-subtle"
+                          : "border-line bg-canvas hover:border-line-strong"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleSelectSession(s.thread_id)}
+                          className="flex-1 text-left"
+                        >
+                          <div className="flex items-center gap-2 text-xs font-medium text-ink">
+                            <FileText
+                              className="h-4 w-4 shrink-0 text-ink-muted"
+                              strokeWidth={1.5}
+                            />
+                            <span className="line-clamp-1">
+                              {s.target_role || s.raw_request}
+                            </span>
+                          </div>
+                          <p className="mt-1 line-clamp-2 text-xs text-ink-secondary">
+                            {s.raw_request}
+                          </p>
+                        </button>
 
-              {report.rejected_or_flagged_notes.length > 0 && (
-                <div className="mt-4 rounded-lg border border-line bg-panel p-3.5">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-ink">
-                    <ShieldAlert className="h-4 w-4 text-burnt" strokeWidth={1.6} />
-                    Sporting director audit notes
-                  </div>
-                  <ul className="mt-2 space-y-1 text-xs text-ink-secondary">
-                    {report.rejected_or_flagged_notes.map((note, idx) => (
-                      <li key={idx}>• {note}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-
-            {/* Visual Per-90 Metric Comparison Chart */}
-            <MetricComparisonChart
-              title="Shortlist quantitative comparison"
-              subtitle="Verified 2024/25 Top-5 European League SQLite metrics and Transfermarkt valuations"
-              players={chartSeries}
-              metrics={[
-                { key: "prog_passes_p90", label: "Progressive passes / 90" },
-                { key: "prog_carries_p90", label: "Progressive carries / 90" },
-                { key: "pass_cmp_pct", label: "Pass completion", unit: "%" },
-                { key: "tkl_int_p90", label: "Tackles + interceptions / 90" },
-                { key: "npxg_p90", label: "Non-penalty xG / 90" },
-                { key: "sca_p90", label: "Shot-creating actions / 90" },
-                {
-                  key: "market_value_eur_m",
-                  label: "Market value",
-                  unit: "M €",
-                  lowerIsBetter: true,
-                },
-              ]}
-            />
-
-            {/* Ranked Candidate Dossier Cards */}
-            <div className="space-y-4">
-              {report.recommendations.map((rec: RecommendedTarget) => (
-                <div
-                  key={rec.player_name}
-                  className="rounded-xl border border-line bg-card p-6"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
-                    <div>
-                      <div className="flex items-center gap-2.5">
-                        <span className="rounded bg-burnt px-2 py-0.5 font-mono text-xs font-medium text-[#FCFBF7] tabular-nums">
-                          #{rec.rank}
-                        </span>
-                        <h4 className="text-base font-semibold text-ink">
-                          {rec.player_name}
-                        </h4>
-                        <span className="text-xs text-ink-muted">
-                          {rec.squad} · {rec.league}
-                        </span>
+                        <button
+                          type="button"
+                          aria-label="Delete session"
+                          onClick={() => handleDeleteSession(s.thread_id)}
+                          className="rounded p-1 text-ink-muted transition-colors hover:text-[#dc2626]"
+                        >
+                          <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+                        </button>
                       </div>
-                      <div className="mt-1.5 flex flex-wrap gap-3 font-mono text-xs text-ink-muted tabular-nums">
-                        <span>Age {rec.age ?? "—"}</span>
-                        <span>Foot: {rec.candidate_data.foot || "—"}</span>
-                        <span>{rec.candidate_data.minutes} mins</span>
-                        <span>
-                          Value:{" "}
-                          {rec.market_value_eur_m !== null
-                            ? `€${rec.market_value_eur_m}M`
-                            : "N/A"}
+
+                      <div className="mt-2 flex items-center justify-between font-mono text-xs text-ink-muted tabular-nums">
+                        <span className="text-ink-secondary">
+                          {s.top_recommendation || s.status}
                         </span>
-                        <span>
-                          Contract: {rec.market_risk.contract_expiration_date || "N/A"}
-                        </span>
+                        <span>rev {s.revision_count}</span>
                       </div>
                     </div>
-
-                    <div className="flex items-center gap-3">
-                      <span className="rounded border border-burnt/30 bg-burnt-subtle px-2.5 py-1 text-xs font-medium text-burnt">
-                        {rec.recommendation_tier}
-                      </span>
-                      <div className="text-right font-mono tabular-nums">
-                        <div className="text-lg font-semibold text-ink">
-                          {rec.overall_score.toFixed(1)}
-                        </div>
-                        <div className="text-[11px] text-ink-muted">Overall / 10</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="mt-4 text-sm leading-relaxed text-ink">
-                    {rec.executive_verdict}
-                  </p>
-
-                  <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <div className="rounded-lg border border-line bg-panel p-4">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-ink">
-                          Tactical fit analyst (RAG)
-                        </span>
-                        <span className="font-mono font-semibold text-burnt tabular-nums">
-                          {rec.tactical_evaluation.tactical_fit_score.toFixed(1)} / 10
-                        </span>
-                      </div>
-                      <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
-                        {rec.tactical_evaluation.system_fit_summary}
-                      </p>
-                      {rec.tactical_evaluation.benchmark_alignment.length > 0 && (
-                        <ul className="mt-2.5 space-y-1 font-mono text-[11px] text-ink">
-                          {rec.tactical_evaluation.benchmark_alignment.slice(0, 3).map((b, i) => (
-                            <li key={i}>• {b}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-
-                    <div className="rounded-lg border border-line bg-panel p-4">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-ink">
-                          Market, contract & live risk
-                        </span>
-                        <span className="font-mono font-medium text-ink-secondary tabular-nums">
-                          Value {rec.market_risk.value_for_money_score.toFixed(1)}/10 · Risk:{" "}
-                          {rec.market_risk.risk_level}
-                        </span>
-                      </div>
-                      <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
-                        {rec.market_risk.risk_summary}
-                      </p>
-                      <div className="mt-2.5 font-mono text-[11px] text-ink-muted">
-                        Status: {rec.market_risk.availability_status} · Leverage:{" "}
-                        {rec.market_risk.contract_leverage}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
-      </div>
-
-      {/* Persisted SQLite Checkpoints Sidebar */}
-      <div className="xl:col-span-3">
-        <div className="rounded-xl border border-line bg-card p-5">
-          <div className="flex items-center justify-between border-b border-line pb-3">
-            <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-burnt" strokeWidth={1.6} />
-              <h3 className="text-sm font-semibold text-ink">Saved sessions</h3>
-            </div>
-            <span className="font-mono text-xs text-ink-muted tabular-nums">
-              {sessions.length}
-            </span>
-          </div>
-
-          {sessions.length === 0 ? (
-            <p className="mt-4 text-xs leading-relaxed text-ink-muted">
-              Completed committee sessions persist in SQLite checkpoints and appear here across restarts
-            </p>
-          ) : (
-            <div className="mt-3 space-y-2">
-              {sessions.map((s) => {
-                const isSelected = activeThreadId === s.thread_id;
-                return (
-                  <div
-                    key={s.thread_id}
-                    className={`group rounded-lg border p-3 transition-colors ${
-                      isSelected
-                        ? "border-burnt bg-burnt-subtle"
-                        : "border-line bg-panel hover:border-line-strong"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleSelectSession(s.thread_id)}
-                        className="flex-1 text-left"
-                      >
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
-                          <FileText className="h-3.5 w-3.5 shrink-0 text-burnt" strokeWidth={1.6} />
-                          <span className="line-clamp-1">
-                            {s.target_role || s.raw_request}
-                          </span>
-                        </div>
-                        <p className="mt-1 line-clamp-2 text-[11px] text-ink-secondary">
-                          {s.raw_request}
-                        </p>
-                      </button>
-
-                      <button
-                        type="button"
-                        aria-label="Delete session"
-                        onClick={() => handleDeleteSession(s.thread_id)}
-                        className="rounded p-1 text-ink-muted transition-colors hover:bg-card hover:text-red-700"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.6} />
-                      </button>
-                    </div>
-
-                    <div className="mt-2 flex items-center justify-between font-mono text-[11px] text-ink-muted tabular-nums">
-                      <span className="font-medium text-burnt">
-                        {s.top_recommendation || s.status}
-                      </span>
-                      <span>rev {s.revision_count}</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
         </div>
       </div>
     </div>

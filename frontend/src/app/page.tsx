@@ -1,13 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  Activity,
-  BookOpen,
-  Compass,
-  Shield,
-  Users,
-} from "lucide-react";
+import { BookOpen, Compass, Shield, Users } from "lucide-react";
 import { getHealth } from "@/lib/api";
 import type { HealthResponse } from "@/lib/types";
 import { MatchdayWorkspace } from "@/components/MatchdayWorkspace";
@@ -20,31 +14,31 @@ type ActiveTab = "recruitment" | "matchday" | "explorer" | "knowledge";
 const NAV_ITEMS: {
   id: ActiveTab;
   label: string;
-  tag: string;
+  index: string;
   icon: typeof Users;
 }[] = [
   {
     id: "recruitment",
     label: "Recruitment committee",
-    tag: "V1",
+    index: "01",
     icon: Users,
   },
   {
     id: "matchday",
     label: "Matchday briefing",
-    tag: "V2",
+    index: "02",
     icon: Shield,
   },
   {
     id: "explorer",
     label: "Player explorer",
-    tag: "SQL",
+    index: "03",
     icon: Compass,
   },
   {
     id: "knowledge",
-    label: "Tactical RAG & graph",
-    tag: "MCP",
+    label: "Playbooks & graph",
+    index: "04",
     icon: BookOpen,
   },
 ];
@@ -65,24 +59,24 @@ export default function HomePage() {
 
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
-      {/* Creamy Stone 256px Sidebar with Crisp Black Ink & Burnt Green Active States */}
+      {/* 256px quiet sidebar on 4px grid: p-4 (16px), section label mt-6 mb-2 (24/8), h-9 (36px) rows with gap-1 (4px) */}
       <aside className="w-full shrink-0 border-b border-line bg-panel p-4 lg:w-64 lg:border-b-0 lg:border-r">
-        <div className="flex items-center justify-between px-2 py-1">
+        <div className="flex h-9 items-center justify-between px-2">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded bg-burnt font-mono text-xs font-semibold text-[#FCFBF7]">
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded bg-ember font-mono text-xs font-medium text-[#FDFBF7]">
               xG
             </span>
-            <span className="text-base font-semibold tracking-tight text-ink">
+            <span className="text-[17px] font-medium leading-none text-ink">
               xgScout
             </span>
           </div>
-          <span className="font-mono text-[11px] text-ink-muted">v0.5</span>
+          <span className="font-mono text-xs text-ink-muted tabular-nums">
+            v0.5
+          </span>
         </div>
 
-        <div className="mt-6 px-2 text-xs font-medium text-ink-muted">
-          Workspaces
-        </div>
-        <nav className="mt-2 space-y-1">
+        <div className="mt-6 mb-2 px-2 text-xs text-ink-muted">Workspaces</div>
+        <nav className="space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -91,72 +85,79 @@ export default function HomePage() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-xs transition-colors ${
+                className={`flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[14px] transition-colors duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember ${
                   isActive
-                    ? "bg-burnt font-medium text-[#FCFBF7]"
-                    : "text-ink-secondary hover:bg-elevated hover:text-ink"
+                    ? "border border-line bg-card font-medium text-ink shadow-card"
+                    : "text-ink-secondary hover:bg-elevated/70 hover:text-ink"
                 }`}
               >
                 <span className="flex items-center gap-2.5">
-                  <Icon
-                    className={`h-4 w-4 shrink-0 ${
-                      isActive ? "text-[#FCFBF7]" : "text-burnt"
-                    }`}
-                    strokeWidth={1.6}
-                  />
+                  <span className="inline-flex w-4 items-center justify-center">
+                    <Icon
+                      className={`h-4 w-4 ${
+                        isActive ? "text-ink" : "text-ink-muted"
+                      }`}
+                      strokeWidth={1.5}
+                    />
+                  </span>
                   <span>{item.label}</span>
                 </span>
-                <span
-                  className={`font-mono text-[10px] ${
-                    isActive ? "text-[#FCFBF7]/80" : "text-ink-muted"
-                  }`}
-                >
-                  {item.tag}
+                <span className="flex items-center gap-1.5 font-mono text-xs text-ink-muted tabular-nums">
+                  {isActive && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-ember" />
+                  )}
+                  <span>{item.index}</span>
                 </span>
               </button>
             );
           })}
         </nav>
 
-        {/* Backend Telemetry Card */}
-        <div className="mt-8 rounded-lg border border-line bg-card p-3.5">
+        <div className="mt-6 mb-2 px-2 text-xs text-ink-muted">Data layer</div>
+        <div className="rounded-xl border border-line bg-card p-4 shadow-card">
           <div className="flex items-center justify-between text-xs">
-            <span className="flex items-center gap-2 font-semibold text-ink">
+            <span className="flex items-center gap-2 font-medium text-ink">
               <span
-                className={`h-2 w-2 rounded-full ${
-                  apiOffline ? "bg-red-700" : "bg-burnt"
+                className={`h-1.5 w-1.5 rounded-full ${
+                  apiOffline ? "bg-[#dc2626]" : "bg-[#16a34a]"
                 }`}
               />
-              FastAPI backend
+              FastAPI engine
             </span>
-            <Activity className="h-3.5 w-3.5 text-burnt" strokeWidth={1.6} />
+            <span className="font-mono text-ink-muted tabular-nums">:8000</span>
           </div>
 
           {apiOffline ? (
-            <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">
-              Offline on :8000. Run{" "}
+            <p className="mt-2.5 text-xs leading-5 text-ink-secondary">
+              Start backend with{" "}
               <code className="font-mono text-ink">
                 uvicorn app.main:app --reload
               </code>
             </p>
           ) : (
-            <div className="mt-2.5 space-y-1 font-mono text-[11px] text-ink-secondary tabular-nums">
+            <div className="mt-3 space-y-1.5 text-xs text-ink-secondary">
               <div className="flex justify-between">
                 <span>Top-5 players</span>
-                <span className="font-semibold text-ink">
+                <span className="font-mono text-ink tabular-nums">
                   {health?.sqlite_players_count.toLocaleString() ?? "2,707"}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>RAG playbooks</span>
-                <span className="font-semibold text-ink">
-                  {health?.chroma_playbook_chunks ?? 24} chunks
+                <span>Playbook chunks</span>
+                <span className="font-mono text-ink tabular-nums">
+                  {health?.chroma_playbook_chunks ?? 24}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Gemini key</span>
-                <span className="font-semibold text-burnt">
-                  {health?.gemini_api_key_configured ? "Ready" : "Set .env"}
+                <span
+                  className={`font-mono ${
+                    health?.gemini_api_key_configured
+                      ? "text-ink"
+                      : "text-ember"
+                  }`}
+                >
+                  {health?.gemini_api_key_configured ? "Configured" : "Missing"}
                 </span>
               </div>
             </div>
@@ -164,9 +165,9 @@ export default function HomePage() {
         </div>
       </aside>
 
-      {/* Creamy White Fluid Main Content Canvas */}
+      {/* Fluid content area capped at 1440px with 24-32px page padding */}
       <main className="flex-1 bg-canvas p-6 lg:p-8">
-        <div className="mx-auto max-w-[1440px]">
+        <div key={activeTab} className="mx-auto max-w-[1440px] animate-enter">
           {activeTab === "recruitment" && <RecruitmentWorkspace />}
           {activeTab === "matchday" && <MatchdayWorkspace />}
           {activeTab === "explorer" && <PlayerExplorerWorkspace />}
