@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "xgScout — Recruitment Committee & Matchday Tactical Dossier",
+  title: "xgScout — Tactical Scouting & Matchday Zine",
   description:
-    "European football recruitment committee and opposition matchday tactical analysis workstation",
+    "European football recruitment committee and opposition matchday briefing workstation",
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-canvas font-sans text-[14px] leading-5 text-ink selection:bg-ember/15 selection:text-ink">
+      <body className="min-h-screen bg-paper font-sans text-[15px] leading-6 text-ink selection:bg-gold/30 selection:text-ink">
         {children}
       </body>
     </html>

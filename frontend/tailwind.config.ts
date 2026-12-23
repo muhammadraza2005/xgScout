@@ -9,31 +9,44 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#F7F4EE",
-        card: "#FDFBF7",
-        panel: "#EFE9DF",
-        elevated: "#E6DFD3",
-        line: {
-          DEFAULT: "rgba(31, 27, 22, 0.09)",
-          strong: "rgba(31, 27, 22, 0.16)",
+        paper: {
+          DEFAULT: "#ECEAEE",
+          sheet: "#F5F4F7",
+          well: "#E1DEE6",
         },
         ink: {
-          DEFAULT: "#1F1B16",
-          secondary: "#5E554A",
-          muted: "#7B7266",
+          DEFAULT: "#232126",
+          soft: "#4C4852",
+          muted: "#6D6874",
         },
-        ember: {
-          DEFAULT: "#B84A1C",
-          hover: "#9E3D15",
-          subtle: "#F5EAE3",
+        teal: {
+          DEFAULT: "#2F9C7D",
+          dark: "#237860",
+          soft: "#DAEAE5",
+        },
+        gold: {
+          DEFAULT: "#D9AE45",
+          dark: "#B48C2A",
+          soft: "#F2E8CC",
+        },
+        coral: {
+          DEFAULT: "#E8655A",
+          dark: "#C54C42",
+          soft: "#F5DFDD",
+        },
+        line: {
+          DEFAULT: "rgba(35, 33, 38, 0.12)",
+          strong: "rgba(35, 33, 38, 0.24)",
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+        display: ["Bungee", "Impact", "sans-serif"],
+        sans: ["Urbanist", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       boxShadow: {
-        card: "0 1px 2px rgba(31, 27, 22, 0.04)",
+        sheet: "0 1px 2px rgba(35, 33, 38, 0.05)",
+        cardGold: "3px 4px 0px rgba(35, 33, 38, 0.12)",
       },
       transitionTimingFunction: {
         out: "cubic-bezier(0.22, 1, 0.36, 1)",

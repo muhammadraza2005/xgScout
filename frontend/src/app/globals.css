@@ -2,24 +2,107 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "Bungee";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/bungee-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Urbanist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/urbanist-variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-500.woff2") format("woff2");
+}
+
 :root {
   color-scheme: light;
-  --font-sans: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont,
-    "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "Cascadia Mono", "JetBrains Mono", ui-monospace, SFMono-Regular,
-    Consolas, "Liberation Mono", monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
-  background-color: #f7f4ee;
-  color: #1f1b16;
+  background-color: #eceaee;
+  color: #232126;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Halftone dotted floors in Teal (#2F9C7D), Gold (#D9AE45), and Coral (#E8655A) */
+.halftone-floor {
+  background-size: 7px 7px;
+  -webkit-mask-image: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.92) 0%,
+    rgba(0, 0, 0, 0.48) 52%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.92) 0%,
+    rgba(0, 0, 0, 0.48) 52%,
+    transparent 100%
+  );
+}
+
+.halftone-teal {
+  background-image: radial-gradient(circle, #2f9c7d 1.85px, transparent 1.95px);
+}
+
+.halftone-gold {
+  background-image: radial-gradient(circle, #d9ae45 1.85px, transparent 1.95px);
+}
+
+.halftone-coral {
+  background-image: radial-gradient(circle, #e8655a 1.85px, transparent 1.95px);
+}
+
+/* Outlined captions so text stays crisp over cut-outs and halftone graphics */
+.caption-outlined {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3.5px #eceaee;
+  color: #232126;
+}
+
+.caption-outlined-gold {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px #d9ae45;
+  color: #232126;
+}
+
+/* Strictly black & white vertical-line treatment for reaction frames only */
+.bw-vertical-lines {
+  background-color: #eceaee;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(35, 33, 38, 0.16) 0px,
+    rgba(35, 33, 38, 0.16) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  filter: grayscale(100%);
 }
 
 @keyframes enter-rise {
@@ -34,7 +117,7 @@ body {
 }
 
 .animate-enter {
-  animation: enter-rise 320ms var(--ease-out) both;
+  animation: enter-rise 300ms var(--ease-out) both;
 }
 
 ::-webkit-scrollbar {
@@ -43,14 +126,14 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f7f4ee;
+  background: #eceaee;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d5cdc0;
+  background: #cac6d0;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #bfb5a4;
+  background: #b1acb9;
 }
