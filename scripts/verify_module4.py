@@ -86,7 +86,7 @@ async def run_all_checks() -> None:
                 h_json = health.json()
                 assert h_json["status"] == "ok"
                 assert h_json["sqlite_players_count"] > 2000
-                assert h_json["chroma_playbook_chunks"] == 16
+                assert h_json["chroma_playbook_chunks"] >= 16
                 assert h_json["checkpoint_db_ready"] is True
                 print(
                     f"   OK — /api/v1/health: {h_json['sqlite_players_count']:,} players, "

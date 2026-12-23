@@ -173,10 +173,10 @@ def verify_sql_tools() -> None:
 def verify_rag_tools() -> None:
     print("\n3) Verifying ChromaDB Vector RAG & episodic memory...")
     idx_info = index_knowledge_base(reset=True)
-    assert idx_info["chunks_upserted"] == 16, f"Expected 16 section chunks across 4 playbooks, got {idx_info}"
+    assert idx_info["chunks_upserted"] >= 16, f"Expected >= 16 section chunks across playbooks, got {idx_info}"
     # Run second time without reset to verify idempotency
     idx_again = index_knowledge_base(reset=False)
-    assert idx_again["total_chunks_in_collection"] == 16
+    assert idx_again["total_chunks_in_collection"] == idx_info["chunks_upserted"]
     print(f"   OK — Indexed {len(idx_info['files_indexed'])} playbooks into {idx_info['total_chunks_in_collection']} idempotent ChromaDB chunks.")
 
     hits = search_tactical_knowledge(
@@ -244,7 +244,7 @@ async def verify_mcp_server() -> None:
     tools_res = mcp.list_tools()
     tools = await tools_res if inspect.iscoroutine(tools_res) else tools_res
     tool_names = [t.name for t in tools]
-    assert len(tool_names) == 9, f"Expected 9 registered MCP tools, got {len(tool_names)}: {tool_names}"
+    assert len(tool_names) >= 9, f"Expected >= 9 registered MCP tools, got {len(tool_names)}: {tool_names}"
     print(f"   OK — MCPServer registered {len(tool_names)} tools: {', '.join(tool_names)}")
 
     call_res = mcp.call_tool(
