@@ -31,6 +31,8 @@ from typing import Any, TypeVar
 
 from langchain_core.tools import BaseTool
 from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from pydantic import BaseModel
@@ -48,6 +50,30 @@ from app.agents.nodes import (
 from app.agents.state import CommitteeState, MAX_REVISIONS
 
 SchemaT = TypeVar("SchemaT", bound=BaseModel)
+
+CHECKPOINT_ALLOWED_TYPES: list[tuple[str, str]] = [
+    ("app.schemas.scouting", "ScoutingBrief"),
+    ("app.schemas.scouting", "PlayerProfile"),
+    ("app.schemas.scouting", "KnowledgeChunk"),
+    ("app.schemas.scouting", "FPLAvailability"),
+    ("app.schemas.scouting", "NewsArticle"),
+    ("app.schemas.scouting", "PlayerCandidate"),
+    ("app.schemas.scouting", "TacticalEvaluation"),
+    ("app.schemas.scouting", "MarketRiskAssessment"),
+    ("app.schemas.scouting", "DirectorReview"),
+    ("app.schemas.scouting", "RecommendedTarget"),
+    ("app.schemas.scouting", "ScoutingReport"),
+]
+
+
+def create_checkpoint_serializer() -> JsonPlusSerializer:
+    """Create a strict MsgPack serializer allowlisting xgScout's Pydantic v2 schemas."""
+    return JsonPlusSerializer(allowed_msgpack_modules=CHECKPOINT_ALLOWED_TYPES)
+
+
+def create_memory_checkpointer() -> InMemorySaver:
+    """Create an `InMemorySaver` configured with xgScout's allowlisted schema serializer."""
+    return InMemorySaver(serde=create_checkpoint_serializer())
 
 
 class _LazyGeminiBackend:
